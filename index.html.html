@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DealDopamine — Guilt-free retail therapy</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            stoneBg: '#F7F7F5',
+            surface: '#FFFFFF',
+            borderSubtle: '#E5E5E0',
+            ink: '#1A1A18',
+            mutedInk: '#66665E',
+            sage: '#2F6F4E',
+            sageSoft: '#EAF3EE',
+            terracotta: '#B85D3B',
+            terracottaSoft: '#FBF0EC',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Base styling & smooth transitions */
+    body {
+      background-color: #F7F7F5;
+      color: #1A1A18;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6D6CF;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8B8AF;
+    }
+
+    /* Gentle fade-in animation for view switching */
+    .fade-in {
+      animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Subtle pulse for live timer dot */
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .pulse-dot {
+      animation: gentlePulse 2s ease-in-out infinite;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Tabular numbers for prices and timers */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast slide-up */
+    .toast-enter {
+      animation: toastSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Confetti Canvas for Order Confirmation -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-[#F7F7F5]/90 backdrop-blur-md border-b border-borderSubtle">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-auto py-3 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand Logo & Name -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('shop')">
+        <div class="w-9 h-9 rounded-xl bg-sage flex items-center justify-center text-white shadow-sm shrink-0">
+          <!-- Minimalist Shield / Spark SVG -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-semibold text-[15px] tracking-tight text-ink">DealDopamine</div>
+          <div class="text-[11px] text-mutedInk hidden sm:block">Guilt-free retail therapy</div>
+        </div>
+      </div>
+
+      <!-- Center / Prominent Live Savings Pill -->
+      <div class="order-3 sm:order-2 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sageSoft border border-sage/20">
+        <span class="w-2 h-2 rounded-full bg-sage pulse-dot"></span>
+        <span class="text-xs text-sage font-medium">Real Money Saved</span>
+        <span id="nav-saved-amount" class="text-xs sm:text-sm font-semibold text-sage tabular-nums">₹0</span>
+      </div>
+
+      <!-- Right Actions: Feed Settings + Add Custom Craving -->
+      <div class="order-2 sm:order-3 flex items-center gap-2">
+        <button onclick="openFeedModal()" title="Store Settings / CSV Feed"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-borderSubtle text-mutedInk hover:text-ink hover:border-ink/30 active:scale-[0.98] transition-all shadow-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button onclick="openCravingModal()"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-ink text-white text-xs sm:text-[13px] font-medium hover:bg-[#2E2E2A] active:scale-[0.98] transition-all shadow-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span class="hidden sm:inline">Add Custom Craving</span>
+          <span class="sm:hidden">Custom</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs Strip -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto pb-0 border-t border-borderSubtle/60 sm:border-t-0">
+      <button id="tab-btn-shop" onclick="switchTab('shop')"
+        class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap">
+        Shop Deals
+      </button>
+      <button id="tab-btn-cart" onclick="switchTab('cart')"
+        class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5">
+        Cart <span id="nav-cart-count" class="px-1.5 py-0.5 rounded-full text-[11px] bg-stoneBg border border-borderSubtle text-mutedInk tabular-nums">0</span>
+      </button>
+      <button id="tab-btn-history" onclick="switchTab('history')"
+        class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap">
+        Saved History
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: SHOP DEALS ==================== -->
+    <section id="view-shop" class="fade-in">
+      <!-- Subtle Flash Drops Banner -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-medium text-terracotta bg-terracottaSoft border border-terracotta/15 px-2.5 py-1 rounded-full mb-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta pulse-dot"></span>
+            <span>Today's Flash Drops</span>
+            <span class="text-terracotta/50">•</span>
+            <span id="flash-timer" class="font-semibold tabular-nums">14:32 remaining</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+            Catch the deal. Keep the cash.
+          </h1>
+          <p class="text-sm text-mutedInk mt-1">
+            Add aspirational finds—or your real-life temptations—and check out with ₹0.00 actually charged.
+          </p>
+        </div>
+
+        <!-- Quick Custom Craving CTA Card -->
+        <button onclick="openCravingModal()"
+          class="hidden md:flex items-center gap-3 px-4 py-3 rounded-2xl bg-surface border border-borderSubtle hover:border-sage/40 transition-all text-left group shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-sageSoft text-sage flex items-center justify-center group-hover:scale-105 transition-transform">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-ink">Tempted by something else?</div>
+            <div class="text-[11px] text-mutedInk">Log it & fake-buy it instead</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-2 mb-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Product Grid -->
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CART & COUPON STACKER ==================== -->
+    <section id="view-cart" class="hidden fade-in">
+      <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">Your Imaginary Cart</h1>
+        <p class="text-sm text-mutedInk mt-1">Stack outrageous coupons for the full dopamine drop before checking out for free.</p>
+      </div>
+
+      <div id="cart-empty-state" class="hidden bg-surface border border-borderSubtle rounded-2xl p-10 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-stoneBg border border-borderSubtle mx-auto flex items-center justify-center text-mutedInk mb-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+        </div>
+        <h2 class="text-base font-semibold text-ink">Your cart is peacefully empty</h2>
+        <p class="text-sm text-mutedInk mt-1 mb-5">Browse today's flash drops or log a custom craving you want to resist.</p>
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button onclick="switchTab('shop')" class="px-4 py-2 rounded-xl bg-ink text-white text-sm font-medium hover:bg-[#2E2E2A] transition-colors">
+            Explore Flash Deals
+          </button>
+          <button onclick="openCravingModal()" class="px-4 py-2 rounded-xl bg-surface border border-borderSubtle text-ink text-sm font-medium hover:bg-stoneBg transition-colors">
+            + Add Custom Craving
+          </button>
+        </div>
+      </div>
+
+      <div id="cart-content" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Cart Items List -->
+        <div class="lg:col-span-7 flex flex-col gap-3" id="cart-items-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Right: Coupon Stacker & Summary -->
+        <div class="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-32">
+          <!-- Coupon Stacker Card -->
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold text-ink">Coupon Stacker</h2>
+              <span class="text-[11px] font-medium text-sage bg-sageSoft px-2 py-0.5 rounded-full">Stackable</span>
+            </div>
+            <div class="flex gap-2 mb-3">
+              <input id="coupon-input" type="text" placeholder="Enter code (e.g. SAVE50)"
+                class="flex-1 px-3 py-2 rounded-xl border border-borderSubtle bg-stoneBg/60 text-sm text-ink placeholder:text-mutedInk/70 focus:outline-none focus:border-sage uppercase"
+                onkeydown="if(event.key==='Enter') applyCouponFromInput()" />
+              <button onclick="applyCouponFromInput()"
+                class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-medium hover:bg-[#2E2E2A] transition-colors">
+                Apply
+              </button>
+            </div>
+            <!-- Quick-click Coupon Pills -->
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <button onclick="applyCouponCode('SAVE50')" class="text-[11px] px-2.5 py-1 rounded-lg border border-dashed border-terracotta/40 bg-terracottaSoft text-terracotta font-medium hover:bg-[#F6E2DA] transition-colors">
+                SAVE50 <span class="opacity-75">(50% off)</span>
+              </button>
+              <button onclick="applyCouponCode('ZEROCHARGE')" class="text-[11px] px-2.5 py-1 rounded-lg border border-dashed border-sage/40 bg-sageSoft text-sage font-medium hover:bg-[#DCECE3] transition-colors">
+                ZEROCHARGE <span class="opacity-75">(₹500 off)</span>
+              </button>
+              <button onclick="applyCouponCode('WILLPOWER')" class="text-[11px] px-2.5 py-1 rounded-lg border border-dashed border-borderSubtle bg-stoneBg text-ink font-medium hover:bg-[#ECECE6] transition-colors">
+                WILLPOWER <span class="opacity-75">(Bonus badge)</span>
+              </button>
+            </div>
+            <!-- Applied Coupons List -->
+            <div id="applied-coupons-list" class="flex flex-wrap gap-1.5 mt-3"></div>
+          </div>
+
+          <!-- Order Breakdown Card -->
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-5">
+            <h2 class="text-sm font-semibold text-ink mb-4">Reality Check Breakdown</h2>
+            <div class="space-y-2.5 text-sm">
+              <div class="flex justify-between text-mutedInk">
+                <span>Real Retail Value (would have spent)</span>
+                <span id="summary-retail" class="tabular-nums font-medium text-ink">₹0</span>
+              </div>
+              <div class="flex justify-between text-sage">
+                <span>Flash & Coupon Discounts (Fake)</span>
+                <span id="summary-discount" class="tabular-nums font-medium">-₹0</span>
+              </div>
+              <div class="border-t border-borderSubtle my-3 pt-3 flex justify-between items-baseline">
+                <div>
+                  <div class="font-semibold text-ink">Dummy Total to Pay</div>
+                  <div class="text-[11px] text-mutedInk">Actual bank charge: ₹0.00</div>
+                </div>
+                <span id="summary-dummy-total" class="text-xl font-semibold tabular-nums text-ink">₹0</span>
+              </div>
+            </div>
+
+            <button onclick="openCheckoutModal()"
+              class="w-full mt-5 py-3 rounded-xl bg-sage text-white text-sm font-semibold hover:bg-[#25593E] active:scale-[0.99] transition-all shadow-sm flex items-center justify-center gap-2">
+              <span>Proceed to Dummy Checkout</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SAVED HISTORY & ANALYTICS ==================== -->
+    <section id="view-history" class="hidden fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">Saved History & Insights</h1>
+          <p class="text-sm text-mutedInk mt-1">Every impulse you routed here stayed safely in your real bank account.</p>
+        </div>
+        <button onclick="resetHistoryPrompt()"
+          class="self-start sm:self-auto px-3 py-1.5 rounded-xl border border-borderSubtle bg-surface text-xs font-medium text-mutedInk hover:text-terracotta hover:border-terracotta/30 transition-colors">
+          Reset History
+        </button>
+      </div>
+
+      <!-- Summary Metric Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5">
+          <div class="text-xs text-mutedInk mb-1">Total Real Money Saved</div>
+          <div id="stat-total-saved" class="text-xl sm:text-2xl font-semibold text-sage tabular-nums">₹0</div>
+          <div class="text-[11px] text-mutedInk mt-1">Protected in your bank</div>
+        </div>
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5">
+          <div class="text-xs text-mutedInk mb-1">Cravings Defeated</div>
+          <div id="stat-cravings-count" class="text-xl sm:text-2xl font-semibold text-ink tabular-nums">0</div>
+          <div class="text-[11px] text-mutedInk mt-1">Dummy items checked out</div>
+        </div>
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5">
+          <div class="text-xs text-mutedInk mb-1">Avg Discount Chased</div>
+          <div id="stat-avg-discount" class="text-xl sm:text-2xl font-semibold text-terracotta tabular-nums">0%</div>
+          <div class="text-[11px] text-mutedInk mt-1">Dopamine efficiency</div>
+        </div>
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5">
+          <div class="text-xs text-mutedInk mb-1">Current Streak</div>
+          <div id="stat-streak" class="text-xl sm:text-2xl font-semibold text-ink tabular-nums">0 days</div>
+          <div class="text-[11px] text-mutedInk mt-1">Keep the momentum</div>
+        </div>
+      </div>
+
+      <!-- Savings Goal Card -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-5 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <div class="text-xs font-medium text-mutedInk uppercase tracking-wider">Savings Goal</div>
+            <div id="goal-title-display" class="text-base font-semibold text-ink mt-0.5">Goa Trip Fund</div>
+          </div>
+          <button onclick="openGoalModal()"
+            class="px-3 py-1.5 rounded-lg border border-borderSubtle text-xs font-medium text-ink hover:bg-stoneBg transition-colors">
+            Edit Goal
+          </button>
+        </div>
+        <div class="w-full h-3 rounded-full bg-stoneBg border border-borderSubtle/70 overflow-hidden mb-2">
+          <div id="goal-progress-bar" class="h-full bg-sage rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <div class="flex justify-between text-xs text-mutedInk tabular-nums">
+          <span id="goal-progress-text">₹0 saved of ₹25,000</span>
+          <span id="goal-percent-text" class="font-semibold text-sage">0%</span>
+        </div>
+      </div>
+
+      <!-- Past Dummy Orders List -->
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-ink">Past Dummy Orders</h2>
+        <span id="orders-count-label" class="text-xs text-mutedInk">0 orders</span>
+      </div>
+      <div id="orders-history-list" class="flex flex-col gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-borderSubtle bg-surface/50 py-5 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mutedInk text-center sm:text-left">
+      <div>As an affiliate partner, DealDopamine may earn a commission from qualifying purchases. No real money is charged during dummy checkout.</div>
+      <div class="tabular-nums shrink-0">Built for calmer spending habits.</div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: STORE SETTINGS / GOOGLE SHEET CSV FEED ==================== -->
+  <div id="feed-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/35 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-md p-6 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-semibold text-ink">Store Settings & CSV Feed</h3>
+          <p class="text-xs text-mutedInk">Connect a published Google Sheet CSV to load your own affiliate deals.</p>
+        </div>
+        <button onclick="closeFeedModal()" class="p-1.5 rounded-lg text-mutedInk hover:bg-stoneBg hover:text-ink transition-colors">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-ink mb-1">Published Google Sheet CSV URL</label>
+          <input id="csv-url-input" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
+            class="w-full px-3 py-2 rounded-xl border border-borderSubtle bg-stoneBg/50 text-xs focus:outline-none focus:border-sage" />
+          <p class="text-[11px] text-mutedInk mt-1.5">
+            Columns: <code class="bg-stoneBg px-1 py-0.5 rounded text-ink">Title, Price, Category, ImageURL, AffiliateURL, StoreName</code>
+          </p>
+        </div>
+
+        <div id="feed-status" class="text-xs text-mutedInk bg-stoneBg/70 border border-borderSubtle rounded-xl px-3 py-2">
+          Currently using: <span id="feed-status-label" class="font-medium text-ink">Built-in Fallback Catalog</span>
+        </div>
+
+        <div class="flex flex-col gap-2 pt-1">
+          <button onclick="loadFeedFromInput()"
+            class="w-full py-2.5 rounded-xl bg-sage text-white text-sm font-medium hover:bg-[#25593E] transition-colors">
+            Load & Save CSV Feed
+          </button>
+          <div class="flex gap-2">
+            <button onclick="copySampleCsvFormat()"
+              class="flex-1 py-2 rounded-xl border border-borderSubtle bg-surface text-ink text-xs font-medium hover:bg-stoneBg transition-colors">
+              Copy Sample CSV Format
+            </button>
+            <button onclick="resetToDefaultCatalog()"
+              class="flex-1 py-2 rounded-xl border border-borderSubtle bg-surface text-terracotta text-xs font-medium hover:bg-terracottaSoft/60 transition-colors">
+              Reset to Default Catalog
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD CUSTOM CRAVING ==================== -->
+  <div id="craving-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/35 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-md p-6 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-semibold text-ink">Add Custom Craving</h3>
+          <p class="text-xs text-mutedInk">Type something you're tempted to buy and fake-buy it here.</p>
+        </div>
+        <button onclick="closeCravingModal()" class="p-1.5 rounded-lg text-mutedInk hover:bg-stoneBg hover:text-ink transition-colors">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="craving-form" onsubmit="handleAddCustomCraving(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-ink mb-1">Item Name</label>
+          <input id="craving-name" type="text" required placeholder="e.g., White Leather Sneakers"
+            class="w-full px-3 py-2 rounded-xl border border-borderSubtle bg-stoneBg/50 text-sm focus:outline-none focus:border-sage" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Category</label>
+            <select id="craving-category" class="w-full px-3 py-2 rounded-xl border border-borderSubtle bg-stoneBg/50 text-sm focus:outline-none focus:border-sage">
+              <option value="Fashion">Fashion</option>
+              <option value="Tech">Tech</option>
+              <option value="Home">Home</option>
+              <option value="Self-Care">Self-Care</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ink mb-1">Real Price (₹)</label>
+            <input id="craving-price" type="number" min="1" required placeholder="4500"
+              class="w-full px-3 py-2 rounded-xl border border-borderSubtle bg-stoneBg/50 text-sm tabular-nums focus:outline-none focus:border-sage" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-ink mb-1">Real Store Link <span class="text-mutedInk font-normal">(optional)</span></label>
+          <input id="craving-url" type="url" placeholder="https://www.amazon.in/..."
+            class="w-full px-3 py-2 rounded-xl border border-borderSubtle bg-stoneBg/50 text-sm focus:outline-none focus:border-sage" />
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-medium text-ink">Dummy Discount %</label>
+            <span id="craving-discount-label" class="text-xs font-semibold text-terracotta tabular-nums">75% OFF</span>
+          </div>
+          <input id="craving-discount" type="range" min="30" max="95" value="75"
+            oninput="document.getElementById('craving-discount-label').textContent = this.value + '% OFF'"
+            class="w-full accent-sage" />
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button type="submit" name="action" value="cart"
+            class="flex-1 py-2.5 rounded-xl bg-sage text-white text-sm font-medium hover:bg-[#25593E] transition-colors">
+            Add Directly to Cart
+          </button>
+          <button type="button" onclick="addCustomCravingToFeed()"
+            class="px-4 py-2.5 rounded-xl border border-borderSubtle bg-surface text-ink text-sm font-medium hover:bg-stoneBg transition-colors">
+            Post to Feed
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DUMMY CHECKOUT FLOW ==================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-md p-6 shadow-xl fade-in">
+      
+      <!-- Step 1: Payment Selection -->
+      <div id="checkout-step-select">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-semibold text-ink">Dummy Checkout</h3>
+            <p class="text-xs text-mutedInk">Select your imaginary payment method</p>
+          </div>
+          <button onclick="closeCheckoutModal()" class="p-1.5 rounded-lg text-mutedInk hover:bg-stoneBg hover:text-ink">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <div class="space-y-2.5 mb-5">
+          <label class="flex items-center gap-3 p-3.5 rounded-xl border border-borderSubtle cursor-pointer hover:bg-stoneBg/60 has-[:checked]:border-sage has-[:checked]:bg-sageSoft/40 transition-all">
+            <input type="radio" name="payment-method" value="Dummy UPI (zero@dopamine)" checked class="accent-sage" />
+            <div class="flex-1">
+              <div class="text-sm font-medium text-ink">Dummy UPI</div>
+              <div class="text-xs text-mutedInk">zero@dopamine • Instant ₹0 debit</div>
+            </div>
+          </label>
+          <label class="flex items-center gap-3 p-3.5 rounded-xl border border-borderSubtle cursor-pointer hover:bg-stoneBg/60 has-[:checked]:border-sage has-[:checked]:bg-sageSoft/40 transition-all">
+            <input type="radio" name="payment-method" value="Imaginary Card (•••• 0000)" class="accent-sage" />
+            <div class="flex-1">
+              <div class="text-sm font-medium text-ink">Imaginary Card</div>
+              <div class="text-xs text-mutedInk">•••• •••• •••• 0000 • No credit limit</div>
+            </div>
+          </label>
+          <label class="flex items-center gap-3 p-3.5 rounded-xl border border-borderSubtle cursor-pointer hover:bg-stoneBg/60 has-[:checked]:border-sage has-[:checked]:bg-sageSoft/40 transition-all">
+            <input type="radio" name="payment-method" value="Willpower Wallet (₹∞ balance)" class="accent-sage" />
+            <div class="flex-1">
+              <div class="text-sm font-medium text-ink">Willpower Wallet</div>
+              <div class="text-xs text-mutedInk">Balance: ₹∞ • 100% guilt-free</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stoneBg border border-borderSubtle flex justify-between items-center mb-5 text-sm">
+          <span class="text-mutedInk">Real Money Protected</span>
+          <span id="checkout-protected-amount" class="font-semibold text-sage tabular-nums">₹0</span>
+        </div>
+
+        <button onclick="processDummyOrder()"
+          class="w-full py-3 rounded-xl bg-sage text-white text-sm font-semibold hover:bg-[#25593E] active:scale-[0.99] transition-all">
+          Place Dummy Order
+        </button>
+      </div>
+
+      <!-- Step 2: Processing Animation -->
+      <div id="checkout-step-processing" class="hidden py-10 text-center">
+        <div class="w-12 h-12 rounded-full border-4 border-sageSoft border-t-sage animate-spin mx-auto mb-4"></div>
+        <h3 class="text-base font-semibold text-ink">Processing imaginary payment...</h3>
+        <p class="text-xs text-mutedInk mt-1">Keeping your real bank account completely untouched.</p>
+      </div>
+
+      <!-- Step 3: Confirmation -->
+      <div id="checkout-step-confirmed" class="hidden text-center py-2">
+        <div class="w-14 h-14 rounded-2xl bg-sageSoft text-sage flex items-center justify-center mx-auto mb-4">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-ink">Dummy Order Confirmed!</h3>
+        <p class="text-xs text-mutedInk mt-1 mb-4">Order <span id="confirmed-order-id" class="font-semibold text-ink tabular-nums">#DD-0000</span> • ₹0.00 actually charged</p>
+        <div class="p-4 rounded-2xl bg-sageSoft/70 border border-sage/20 mb-4">
+          <div class="text-xs text-sage font-medium">Real Money Protected</div>
+          <div id="confirmed-saved-amount" class="text-2xl font-semibold text-sage tabular-nums mt-0.5">₹0</div>
+        </div>
+
+        <!-- Affiliate / Real Deal Card -->
+        <div id="confirmed-affiliate-card" class="hidden text-left p-4 rounded-2xl bg-stoneBg/80 border border-borderSubtle mb-5">
+          <div class="text-xs font-semibold text-ink">Still genuinely need this?</div>
+          <p class="text-[11px] text-mutedInk mt-0.5 mb-2.5">We found real listings for the items you just skipped:</p>
+          <div id="confirmed-affiliate-links" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="flex gap-2.5">
+          <button onclick="finishCheckoutAndViewHistory()"
+            class="flex-1 py-2.5 rounded-xl bg-ink text-white text-sm font-medium hover:bg-[#2E2E2A] transition-colors">
+            View Saved History
+          </button>
+          <button onclick="closeCheckoutModal()"
+            class="px-4 py-2.5 rounded-xl border border-borderSubtle text-sm font-medium text-ink hover:bg-stoneBg transition-colors">
+            Done
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT SAVINGS GOAL ==================== -->
+  <div id="goal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/35 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-sm p-6 shadow-xl fade-in">
+      <h3 class="text-base font-semibold text-ink mb-4">Edit Savings Goal</h3>
+      <form onsubmit="saveGoal(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-ink mb-1">Goal Name</label>
+          <input id="goal-name-input" type="text" required class="w-full px-3 py-2 rounded-xl border border-borderSubtle bg-stoneBg/50 text-sm focus:outline-none focus:border-sage" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-ink mb-1">Target Amount (₹)</label>
+          <input id="goal-target-input" type="number" min="100" required class="w-full px-3 py-2 rounded-xl border border-borderSubtle bg-stoneBg/50 text-sm tabular-nums focus:outline-none focus:border-sage" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2 rounded-xl bg-sage text-white text-sm font-medium hover:bg-[#25593E]">Save Goal</button>
+          <button type="button" onclick="closeGoalModal()" class="px-4 py-2 rounded-xl border border-borderSubtle text-sm text-ink hover:bg-stoneBg">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RESET CONFIRMATION ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/35 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-sm p-6 shadow-xl fade-in">
+      <h3 class="text-base font-semibold text-ink mb-1">Reset saved history?</h3>
+      <p class="text-xs text-mutedInk mb-5">This will clear all past dummy orders and reset your Real Money Saved counter to ₹0.</p>
+      <div class="flex gap-2">
+        <button onclick="confirmResetHistory()" class="flex-1 py-2 rounded-xl bg-terracotta text-white text-sm font-medium hover:bg-[#9E4D2F]">Yes, Reset</button>
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-borderSubtle text-sm text-ink hover:bg-stoneBg">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       DEALDOPAMINE - STATE & DATA
+    ===================================================================== */
+    const STORAGE_KEY = 'dealdopamine_state_v1';
+
+    // Curated catalog with minimalist SVG icon keys, calm color palettes, and affiliate links
+    const DEFAULT_PRODUCTS = [
+      { id: 'p1', name: 'Studio ANC Over-Ear Headphones', category: 'Tech', retailPrice: 18999, discountPct: 78, icon: 'headphones', bg: '#EAECE8', accent: '#3B5249', storeName: 'Amazon India', affiliateUrl: 'https://www.amazon.in/s?k=wireless+anc+over+ear+headphones' },
+      { id: 'p2', name: 'Minimalist Espresso Maker', category: 'Home', retailPrice: 12499, discountPct: 72, icon: 'coffee', bg: '#F1ECE6', accent: '#7C5A43', storeName: 'Amazon India', affiliateUrl: 'https://www.amazon.in/s?k=minimalist+espresso+maker' },
+      { id: 'p3', name: 'Low-Profile Mechanical Keyboard', category: 'Tech', retailPrice: 9999, discountPct: 80, icon: 'keyboard', bg: '#E9ECF0', accent: '#3E4C5E', storeName: 'Flipkart', affiliateUrl: 'https://www.flipkart.com/search?q=mechanical+keyboard' },
+      { id: 'p4', name: 'Chronograph Titanium Smartwatch', category: 'Tech', retailPrice: 22499, discountPct: 82, icon: 'watch', bg: '#ECEAE6', accent: '#4A473E', storeName: 'Amazon India', affiliateUrl: 'https://www.amazon.in/s?k=titanium+smartwatch' },
+      { id: 'p5', name: 'White Leather Everyday Sneakers', category: 'Fashion', retailPrice: 6999, discountPct: 75, icon: 'shirt', bg: '#EFF0EC', accent: '#5A6154', storeName: 'Myntra', affiliateUrl: 'https://www.myntra.com/white-leather-sneakers' },
+      { id: 'p6', name: 'Hydrating Peptide Skincare Set', category: 'Self-Care', retailPrice: 3499, discountPct: 74, icon: 'spark', bg: '#E8ECEF', accent: '#3B5360', storeName: 'Amazon India', affiliateUrl: 'https://www.amazon.in/s?k=hydrating+skincare+set' },
+      { id: 'p7', name: 'Sculptural Warm LED Desk Lamp', category: 'Home', retailPrice: 3899, discountPct: 70, icon: 'lamp', bg: '#F4EFE8', accent: '#8C6239', storeName: 'Amazon India', affiliateUrl: 'https://www.amazon.in/s?k=minimalist+led+desk+lamp' },
+      { id: 'p8', name: 'Full-Grain Canvas & Leather Backpack', category: 'Fashion', retailPrice: 8499, discountPct: 84, icon: 'bag', bg: '#EFEBE8', accent: '#6B4F3D', storeName: 'Ajio', affiliateUrl: 'https://www.ajio.com/search/?text=leather+backpack' },
+      { id: 'p9', name: 'Polarized Tortoiseshell Sunglasses', category: 'Fashion', retailPrice: 4999, discountPct: 79, icon: 'monitor', bg: '#E8EBEE', accent: '#3F4B57', storeName: 'Myntra', affiliateUrl: 'https://www.myntra.com/polarized-sunglasses' },
+    ];
+
+    // Pre-seeded realistic past dummy orders for first load
+    const SEED_ORDERS = [
+      {
+        id: '#DD-4821',
+        date: new Date(Date.now() - 86400000 * 2).toISOString(),
+        items: [{ name: 'Limited Edition Running Sneakers', qty: 1, retailPrice: 8999, discountPct: 80 }],
+        retailTotal: 8999,
+        dummyPaid: 1799,
+        paymentMethod: 'Dummy UPI (zero@dopamine)',
+        coupons: ['SAVE50'],
+        avgDiscount: 80
+      },
+      {
+        id: '#DD-5190',
+        date: new Date(Date.now() - 86400000 * 1).toISOString(),
+        items: [{ name: 'Smart Espresso Milk Frother', qty: 1, retailPrice: 3499, discountPct: 75 }],
+        retailTotal: 3499,
+        dummyPaid: 874,
+        paymentMethod: 'Willpower Wallet (₹∞ balance)',
+        coupons: ['WILLPOWER'],
+        avgDiscount: 75
+      }
+    ];
+
+    let state = {
+      activeTab: 'shop',
+      activeCategory: 'All',
+      csvUrl: '',
+      feedProducts: [],
+      customProducts: [],
+      cart: [],
+      appliedCoupons: [],
+      orders: [],
+      goal: { name: 'Goa Trip Fund', target: 25000 },
+      timerSeconds: 14 * 60 + 32
+    };
+
+    /* =====================================================================
+       PERSISTENCE
+    ===================================================================== */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            activeTab: 'shop',
+            activeCategory: 'All',
+            timerSeconds: state.timerSeconds
+          };
+        } else {
+          // Pre-seed on first load
+          state.orders = SEED_ORDERS;
+          saveState();
+        }
+      } catch (e) {
+        state.orders = SEED_ORDERS;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          csvUrl: state.csvUrl,
+          customProducts: state.customProducts,
+          cart: state.cart,
+          appliedCoupons: state.appliedCoupons,
+          orders: state.orders,
+          goal: state.goal
+        }));
+      } catch (e) {
+        console.warn('Could not save state to localStorage', e);
+      }
+    }
+
+    /* =====================================================================
+       HELPERS & FORMATTING
+    ===================================================================== */
+    function formatINR(num) {
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function getAllProducts() {
+      const catalog = state.feedProducts.length > 0 ? state.feedProducts : DEFAULT_PRODUCTS;
+      return [...state.customProducts, ...catalog];
+    }
+
+    function getTotalSaved() {
+      return state.orders.reduce((sum, o) => sum + (o.retailTotal || 0), 0);
+    }
+
+    function getProductIconSVG(icon, accent) {
+      const svgs = {
+        headphones: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>`,
+        coffee: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" y1="2" x2="6" y2="4"></line><line x1="10" y1="2" x2="10" y2="4"></line><line x1="14" y1="2" x2="14" y2="4"></line></svg>`,
+        keyboard: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 8h.001M10 8h.001M14 8h.001M18 8h.001M8 12h.001M12 12h.001M16 12h.001M7 16h10"></path></svg>`,
+        watch: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"></circle><polyline points="12 9 12 12 13.5 13.5"></polyline><path d="M16.51 17.35l-.35 3.83a2 2 0 0 1-2 1.82H9.83a2 2 0 0 1-2-1.82l-.35-3.83m.01-10.7l.35-3.83A2 2 0 0 1 9.83 1h4.35a2 2 0 0 1 2 1.82l.35 3.83"></path></svg>`,
+        shirt: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path></svg>`,
+        speaker: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><circle cx="12" cy="14" r="4"></circle><line x1="12" y1="6" x2="12.01" y2="6"></line></svg>`,
+        lamp: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l4 10H4L8 2z"></path><path d="M12 12v8"></path><path d="M8 20h8"></path></svg>`,
+        bag: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>`,
+        monitor: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>`,
+        spark: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>`
+      };
+      return svgs[icon] || svgs.spark;
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-enter px-4 py-2 rounded-full bg-ink text-white text-xs font-medium shadow-lg';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    /* =====================================================================
+       NAVIGATION & TABS
+    ===================================================================== */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['shop', 'cart', 'history'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.classList.add('border-ink', 'text-ink');
+          btn.classList.remove('border-transparent', 'text-mutedInk');
+        } else {
+          btn.classList.remove('border-ink', 'text-ink');
+          btn.classList.add('border-transparent', 'text-mutedInk');
+        }
+      });
+      if (tab === 'cart') renderCart();
+      if (tab === 'history') renderHistory();
+    }
+
+    function updateHeaderMetrics() {
+      document.getElementById('nav-saved-amount').textContent = formatINR(getTotalSaved());
+      const cartQty = state.cart.reduce((s, item) => s + item.qty, 0);
+      document.getElementById('nav-cart-count').textContent = cartQty;
+    }
+
+    /* =====================================================================
+       TAB 1: SHOP DEALS
+    ===================================================================== */
+    function renderCategoryFilters() {
+      const categories = ['All', 'Tech', 'Fashion', 'Home', 'Self-Care'];
+      const container = document.getElementById('category-filters');
+      container.innerHTML = categories.map(cat => {
+        const active = state.activeCategory === cat;
+        return `<button onclick="setCategory('${cat}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors whitespace-nowrap ${
+            active
+              ? 'bg-ink text-white border-ink'
+              : 'bg-surface text-mutedInk border-borderSubtle hover:border-ink/40 hover:text-ink'
+          }">${cat}</button>`;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      state.activeCategory = cat;
+      renderCategoryFilters();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      const items = getAllProducts().filter(p => state.activeCategory === 'All' || p.category === state.activeCategory);
+
+      grid.innerHTML = items.map(p => {
+        const dummyPrice = Math.round(p.retailPrice * (1 - p.discountPct / 100));
+        const visualHTML = p.imageUrl
+          ? `<img src="${p.imageUrl}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'" />`
+          : `<div class="transition-transform duration-300 group-hover:scale-105">${getProductIconSVG(p.icon, p.accent)}</div>`;
+        const storeLabel = p.storeName || 'Real Store';
+        const affiliateLinkHTML = p.affiliateUrl
+          ? `<a href="${p.affiliateUrl}" target="_blank" rel="noopener noreferrer sponsored" title="View real listing on ${storeLabel}"
+              class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl bg-surface border border-borderSubtle text-mutedInk hover:text-ink hover:border-ink/30 text-xs font-medium transition-all shrink-0">
+              <span>${storeLabel}</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="ml-1"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>`
+          : '';
+        return `
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col hover:border-[#CFCFC8] transition-all group">
+            <!-- Minimalist Visual Container -->
+            <div class="relative rounded-xl h-40 flex items-center justify-center mb-4 overflow-hidden" style="background-color: ${p.bg || '#EAECE8'}">
+              ${visualHTML}
+              <span class="absolute top-3 left-3 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/85 backdrop-blur-sm text-ink border border-borderSubtle/60">
+                ${p.category}
+              </span>
+              <span class="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-terracotta text-white shadow-sm tabular-nums">
+                ${p.discountPct}% OFF
+              </span>
+              ${p.isCustom ? `<span class="absolute bottom-2.5 left-3 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sage text-white">Custom Craving</span>` : ''}
+            </div>
+
+            <!-- Info -->
+            <div class="flex-1 flex flex-col">
+              <h3 class="text-[15px] font-semibold text-ink leading-snug mb-2">${p.name}</h3>
+              <div class="flex items-baseline gap-2 mb-4 mt-auto">
+                <span class="text-lg font-semibold text-ink tabular-nums">${formatINR(dummyPrice)}</span>
+                <span class="text-xs text-mutedInk line-through tabular-nums">${formatINR(p.retailPrice)}</span>
+                <span class="text-[11px] font-medium text-sage ml-auto">Dummy Price</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="addToCart('${p.id}')"
+                  class="flex-1 py-2.5 rounded-xl bg-stoneBg border border-borderSubtle text-ink text-xs font-semibold hover:bg-ink hover:text-white hover:border-ink active:scale-[0.98] transition-all">
+                  Add to Dummy Cart
+                </button>
+                ${affiliateLinkHTML}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToCart(productId) {
+      const product = getAllProducts().find(p => p.id === productId);
+      if (!product) return;
+      const existing = state.cart.find(c => c.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          id: product.id,
+          name: product.name,
+          category: product.category,
+          retailPrice: product.retailPrice,
+          discountPct: product.discountPct,
+          icon: product.icon,
+          bg: product.bg,
+          accent: product.accent,
+          storeName: product.storeName || '',
+          affiliateUrl: product.affiliateUrl || '',
+          qty: 1
+        });
+      }
+      saveState();
+      updateHeaderMetrics();
+      showToast(`Added "${product.name}" to dummy cart`);
+    }
+
+    /* =====================================================================
+       STORE SETTINGS / GOOGLE SHEET CSV FEED
+    ===================================================================== */
+    function openFeedModal() {
+      document.getElementById('csv-url-input').value = state.csvUrl || '';
+      updateFeedStatusLabel();
+      document.getElementById('feed-modal').classList.remove('hidden');
+      document.getElementById('feed-modal').classList.add('flex');
+    }
+
+    function closeFeedModal() {
+      document.getElementById('feed-modal').classList.add('hidden');
+      document.getElementById('feed-modal').classList.remove('flex');
+    }
+
+    function updateFeedStatusLabel() {
+      const label = document.getElementById('feed-status-label');
+      if (state.feedProducts.length > 0 && state.csvUrl) {
+        label.textContent = `Custom Google Sheet (${state.feedProducts.length} items)`;
+        label.className = 'font-medium text-sage';
+      } else {
+        label.textContent = 'Built-in Fallback Catalog';
+        label.className = 'font-medium text-ink';
+      }
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    async function fetchAndParseCsv(url, silent = false) {
+      if (!url) return false;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Failed to fetch CSV');
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) throw new Error('CSV has no data rows');
+
+        const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase());
+        const idx = name => headers.findIndex(h => h.includes(name));
+        const iTitle = idx('title');
+        const iPrice = idx('price');
+        const iCat = idx('category');
+        const iImg = idx('image');
+        const iAff = idx('affiliate');
+        const iStore = idx('store');
+
+        const parsed = [];
+        for (let r = 1; r < lines.length; r++) {
+          const cols = parseCSVLine(lines[r]);
+          const title = iTitle >= 0 ? cols[iTitle] : cols[0];
+          const price = parseInt((iPrice >= 0 ? cols[iPrice] : cols[1] || '0').replace(/[^0-9]/g, ''), 10);
+          if (!title || !price) continue;
+          parsed.push({
+            id: 'csv_' + r,
+            name: title,
+            retailPrice: price,
+            discountPct: Math.floor(65 + Math.random() * 20),
+            category: (iCat >= 0 && cols[iCat]) ? cols[iCat] : 'Tech',
+            imageUrl: (iImg >= 0 && cols[iImg]) ? cols[iImg] : '',
+            affiliateUrl: (iAff >= 0 && cols[iAff]) ? cols[iAff] : '',
+            storeName: (iStore >= 0 && cols[iStore]) ? cols[iStore] : 'Partner Store',
+            icon: 'spark',
+            bg: '#EAECE8',
+            accent: '#2F6F4E'
+          });
+        }
+        if (parsed.length === 0) throw new Error('No valid products found in CSV');
+        state.feedProducts = parsed;
+        state.csvUrl = url;
+        saveState();
+        updateFeedStatusLabel();
+        renderProducts();
+        if (!silent) showToast(`Loaded ${parsed.length} products from CSV feed`);
+        return true;
+      } catch (e) {
+        if (!silent) showToast('Could not load CSV — using default catalog');
+        state.feedProducts = [];
+        updateFeedStatusLabel();
+        renderProducts();
+        return false;
+      }
+    }
+
+    async function loadFeedFromInput() {
+      const url = document.getElementById('csv-url-input').value.trim();
+      if (!url) {
+        showToast('Please paste a valid CSV URL');
+        return;
+      }
+      await fetchAndParseCsv(url, false);
+    }
+
+    function resetToDefaultCatalog() {
+      state.csvUrl = '';
+      state.feedProducts = [];
+      document.getElementById('csv-url-input').value = '';
+      saveState();
+      updateFeedStatusLabel();
+      renderProducts();
+      showToast('Reset to built-in catalog');
+    }
+
+    function copySampleCsvFormat() {
+      const sample = `Title,Price,Category,ImageURL,AffiliateURL,StoreName\nClassic White Sneakers,4999,Fashion,,https://www.myntra.com/white-sneakers,Myntra\nWireless ANC Headphones,14999,Tech,,https://www.amazon.in/s?k=anc+headphones,Amazon India`;
+      const ta = document.createElement('textarea');
+      ta.value = sample;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Sample CSV format copied!');
+      } catch (e) {
+        showToast('Could not copy sample CSV');
+      }
+      ta.remove();
+    }
+
+    /* =====================================================================
+       CUSTOM CRAVING MODAL
+    ===================================================================== */
+    function openCravingModal() {
+      document.getElementById('craving-modal').classList.remove('hidden');
+      document.getElementById('craving-modal').classList.add('flex');
+      document.getElementById('craving-name').focus();
+    }
+
+    function closeCravingModal() {
+      document.getElementById('craving-modal').classList.add('hidden');
+      document.getElementById('craving-modal').classList.remove('flex');
+      document.getElementById('craving-form').reset();
+      document.getElementById('craving-discount-label').textContent = '75% OFF';
+    }
+
+    function buildCustomCravingFromForm() {
+      const name = document.getElementById('craving-name').value.trim();
+      const category = document.getElementById('craving-category').value;
+      const retailPrice = parseInt(document.getElementById('craving-price').value, 10);
+      const discountPct = parseInt(document.getElementById('craving-discount').value, 10);
+      const affiliateUrl = document.getElementById('craving-url').value.trim();
+      if (!name || !retailPrice || retailPrice <= 0) return null;
+      return {
+        id: 'c_' + Date.now(),
+        name,
+        category,
+        retailPrice,
+        discountPct,
+        affiliateUrl,
+        storeName: affiliateUrl ? 'Real Store' : '',
+        icon: 'spark',
+        bg: '#EAF3EE',
+        accent: '#2F6F4E',
+        isCustom: true
+      };
+    }
+
+    function handleAddCustomCraving(e) {
+      e.preventDefault();
+      const item = buildCustomCravingFromForm();
+      if (!item) return;
+      state.customProducts.unshift(item);
+      addToCart(item.id);
+      closeCravingModal();
+      switchTab('cart');
+    }
+
+    function addCustomCravingToFeed() {
+      const item = buildCustomCravingFromForm();
+      if (!item) return;
+      state.customProducts.unshift(item);
+      saveState();
+      renderProducts();
+      closeCravingModal();
+      switchTab('shop');
+      showToast(`Posted "${item.name}" to your feed`);
+    }
+
+    /* =====================================================================
+       TAB 2: CART & COUPON STACKER
+    ===================================================================== */
+    function calculateCartTotals() {
+      const retailTotal = state.cart.reduce((s, item) => s + item.retailPrice * item.qty, 0);
+      let dummySubtotal = state.cart.reduce((s, item) => {
+        const dp = item.retailPrice * (1 - item.discountPct / 100);
+        return s + dp * item.qty;
+      }, 0);
+
+      // Apply stacked coupons
+      if (state.appliedCoupons.includes('SAVE50')) {
+        dummySubtotal = dummySubtotal * 0.5;
+      }
+      if (state.appliedCoupons.includes('ZEROCHARGE')) {
+        dummySubtotal = Math.max(0, dummySubtotal - 500);
+      }
+      const dummyTotal = Math.max(0, Math.round(dummySubtotal));
+      const totalFakeDiscount = Math.max(0, retailTotal - dummyTotal);
+
+      return { retailTotal, dummyTotal, totalFakeDiscount };
+    }
+
+    function renderCart() {
+      const empty = document.getElementById('cart-empty-state');
+      const content = document.getElementById('cart-content');
+
+      if (state.cart.length === 0) {
+        empty.classList.remove('hidden');
+        content.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      content.classList.remove('hidden');
+
+      const list = document.getElementById('cart-items-list');
+      list.innerHTML = state.cart.map(item => {
+        const dp = Math.round(item.retailPrice * (1 - item.discountPct / 100));
+        return `
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${item.bg}">
+              <div class="scale-75">${getProductIconSVG(item.icon, item.accent)}</div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-semibold text-ink truncate">${item.name}</div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="text-sm font-semibold text-ink tabular-nums">${formatINR(dp)}</span>
+                <span class="text-xs text-mutedInk line-through tabular-nums">${formatINR(item.retailPrice)}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-terracottaSoft text-terracotta">${item.discountPct}% OFF</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center border border-borderSubtle rounded-lg bg-stoneBg">
+                <button onclick="updateQty('${item.id}', -1)" class="w-7 h-7 flex items-center justify-center text-ink hover:bg-surface rounded-l-lg text-sm">−</button>
+                <span class="w-6 text-center text-xs font-medium tabular-nums">${item.qty}</span>
+                <button onclick="updateQty('${item.id}', 1)" class="w-7 h-7 flex items-center justify-center text-ink hover:bg-surface rounded-r-lg text-sm">+</button>
+              </div>
+              <button onclick="removeFromCart('${item.id}')" title="Remove" class="p-1.5 text-mutedInk hover:text-terracotta transition-colors">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Applied coupons chips
+      const couponsEl = document.getElementById('applied-coupons-list');
+      couponsEl.innerHTML = state.appliedCoupons.map(code => `
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sageSoft text-sage border border-sage/20">
+          ✓ ${code} ${code === 'WILLPOWER' ? '• Iron Will' : ''}
+          <button onclick="removeCoupon('${code}')" class="hover:text-ink ml-0.5">×</button>
+        </span>
+      `).join('');
+
+      const { retailTotal, dummyTotal, totalFakeDiscount } = calculateCartTotals();
+      document.getElementById('summary-retail').textContent = formatINR(retailTotal);
+      document.getElementById('summary-discount').textContent = '-' + formatINR(totalFakeDiscount);
+      document.getElementById('summary-dummy-total').textContent = formatINR(dummyTotal);
+    }
+
+    function updateQty(id, delta) {
+      const item = state.cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        state.cart = state.cart.filter(c => c.id !== id);
+      }
+      saveState();
+      updateHeaderMetrics();
+      renderCart();
+    }
+
+    function removeFromCart(id) {
+      state.cart = state.cart.filter(c => c.id !== id);
+      saveState();
+      updateHeaderMetrics();
+      renderCart();
+    }
+
+    function applyCouponFromInput() {
+      const input = document.getElementById('coupon-input');
+      const code = input.value.trim().toUpperCase();
+      input.value = '';
+      if (code) applyCouponCode(code);
+    }
+
+    function applyCouponCode(code) {
+      const valid = ['SAVE50', 'ZEROCHARGE', 'WILLPOWER'];
+      if (!valid.includes(code)) {
+        showToast('Try SAVE50, ZEROCHARGE, or WILLPOWER');
+        return;
+      }
+      if (state.appliedCoupons.includes(code)) {
+        showToast(`${code} is already stacked`);
+        return;
+      }
+      state.appliedCoupons.push(code);
+      saveState();
+      renderCart();
+      showToast(`Coupon ${code} applied!`);
+    }
+
+    function removeCoupon(code) {
+      state.appliedCoupons = state.appliedCoupons.filter(c => c !== code);
+      saveState();
+      renderCart();
+    }
+
+    /* =====================================================================
+       CHECKOUT MODAL & CONFETTI
+    ===================================================================== */
+    function openCheckoutModal() {
+      if (state.cart.length === 0) return;
+      const { retailTotal } = calculateCartTotals();
+      document.getElementById('checkout-protected-amount').textContent = formatINR(retailTotal);
+      document.getElementById('checkout-step-select').classList.remove('hidden');
+      document.getElementById('checkout-step-processing').classList.add('hidden');
+      document.getElementById('checkout-step-confirmed').classList.add('hidden');
+      document.getElementById('checkout-modal').classList.remove('hidden');
+      document.getElementById('checkout-modal').classList.add('flex');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+      document.getElementById('checkout-modal').classList.remove('flex');
+    }
+
+    function processDummyOrder() {
+      const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
+      document.getElementById('checkout-step-select').classList.add('hidden');
+      document.getElementById('checkout-step-processing').classList.remove('hidden');
+
+      setTimeout(() => {
+        const { retailTotal, dummyTotal } = calculateCartTotals();
+        const orderId = '#DD-' + Math.floor(1000 + Math.random() * 9000);
+        const avgDiscount = state.cart.length
+          ? Math.round(state.cart.reduce((s, i) => s + i.discountPct, 0) / state.cart.length)
+          : 75;
+
+        const newOrder = {
+          id: orderId,
+          date: new Date().toISOString(),
+          items: state.cart.map(i => ({ name: i.name, qty: i.qty, retailPrice: i.retailPrice, discountPct: i.discountPct, storeName: i.storeName, affiliateUrl: i.affiliateUrl })),
+          retailTotal,
+          dummyPaid: dummyTotal,
+          paymentMethod,
+          coupons: [...state.appliedCoupons],
+          avgDiscount
+        };
+
+        state.orders.unshift(newOrder);
+        state.cart = [];
+        state.appliedCoupons = [];
+        saveState();
+        updateHeaderMetrics();
+
+        // Populate post-checkout affiliate / real deal links
+        const affiliateCard = document.getElementById('confirmed-affiliate-card');
+        const affiliateLinksEl = document.getElementById('confirmed-affiliate-links');
+        const linkedItems = newOrder.items.filter(i => i.affiliateUrl);
+        if (linkedItems.length > 0) {
+          affiliateLinksEl.innerHTML = linkedItems.map(i => `
+            <a href="${i.affiliateUrl}" target="_blank" rel="noopener noreferrer sponsored"
+              class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface border border-borderSubtle hover:border-sage/50 text-xs transition-colors">
+              <span class="truncate text-ink font-medium">${i.name}</span>
+              <span class="text-sage font-semibold shrink-0">View on ${i.storeName || 'Store'} ↗</span>
+            </a>
+          `).join('');
+          affiliateCard.classList.remove('hidden');
+        } else {
+          affiliateCard.classList.add('hidden');
+        }
+
+        document.getElementById('confirmed-order-id').textContent = orderId;
+        document.getElementById('confirmed-saved-amount').textContent = formatINR(retailTotal);
+        document.getElementById('checkout-step-processing').classList.add('hidden');
+        document.getElementById('checkout-step-confirmed').classList.remove('hidden');
+
+        launchConfetti();
+      }, 1200);
+    }
+
+    function finishCheckoutAndViewHistory() {
+      closeCheckoutModal();
+      switchTab('history');
+    }
+
+    // Subtle minimalist confetti burst
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#2F6F4E', '#B85D3B', '#D6B889', '#7BA58F', '#1A1A18'];
+      const particles = Array.from({ length: 70 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+        y: canvas.height / 2 - 40,
+        vx: (Math.random() - 0.5) * 10,
+        vy: Math.random() * -11 - 3,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 8,
+        alpha: 1
+      }));
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rotation += p.vr;
+          p.alpha -= 0.014;
+          if (p.alpha > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+        });
+        frame++;
+        if (alive && frame < 140) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    /* =====================================================================
+       TAB 3: SAVED HISTORY & ANALYTICS
+    ===================================================================== */
+    function renderHistory() {
+      const totalSaved = getTotalSaved();
+      const cravingsCount = state.orders.reduce((s, o) => s + o.items.reduce((a, b) => a + (b.qty || 1), 0), 0);
+      const avgDiscount = state.orders.length
+        ? Math.round(state.orders.reduce((s, o) => s + (o.avgDiscount || 75), 0) / state.orders.length)
+        : 0;
+
+      // Simple streak based on unique active dates
+      const uniqueDays = new Set(state.orders.map(o => new Date(o.date).toDateString())).size;
+
+      document.getElementById('stat-total-saved').textContent = formatINR(totalSaved);
+      document.getElementById('stat-cravings-count').textContent = cravingsCount;
+      document.getElementById('stat-avg-discount').textContent = avgDiscount + '%';
+      document.getElementById('stat-streak').textContent = uniqueDays + (uniqueDays === 1 ? ' day' : ' days');
+
+      // Goal progress
+      const target = Math.max(100, state.goal.target || 25000);
+      const pct = Math.min(100, Math.round((totalSaved / target) * 100));
+      document.getElementById('goal-title-display').textContent = state.goal.name;
+      document.getElementById('goal-progress-bar').style.width = pct + '%';
+      document.getElementById('goal-progress-text').textContent = `${formatINR(totalSaved)} saved of ${formatINR(target)}`;
+      document.getElementById('goal-percent-text').textContent = pct + '%';
+
+      document.getElementById('orders-count-label').textContent = `${state.orders.length} ${state.orders.length === 1 ? 'order' : 'orders'}`;
+
+      const list = document.getElementById('orders-history-list');
+      if (state.orders.length === 0) {
+        list.innerHTML = `<div class="bg-surface border border-borderSubtle rounded-2xl p-8 text-center text-sm text-mutedInk">No dummy orders yet. Defeat your first craving in the Shop Deals tab!</div>`;
+        return;
+      }
+
+      list.innerHTML = state.orders.map(o => {
+        const dateStr = new Date(o.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        const itemSummary = o.items.map(i => `${i.qty > 1 ? i.qty + '× ' : ''}${i.name}`).join(', ');
+        return `
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-ink tabular-nums">${o.id}</span>
+                  <span class="text-xs text-mutedInk">• ${dateStr}</span>
+                  ${o.coupons && o.coupons.includes('WILLPOWER') ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sageSoft text-sage">Willpower Badge</span>` : ''}
+                </div>
+                <div class="text-sm font-medium text-ink mt-1">${itemSummary}</div>
+                <div class="text-[11px] text-mutedInk mt-0.5">Paid via ${o.paymentMethod}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-mutedInk">Real Money Saved</div>
+                <div class="text-base font-semibold text-sage tabular-nums">${formatINR(o.retailTotal)}</div>
+              </div>
+            </div>
+
+            <!-- Simulated Delivery Timeline -->
+            <div class="pt-3 border-t border-borderSubtle/70 flex flex-wrap items-center gap-2 text-[11px]">
+              <span class="inline-flex items-center gap-1 text-sage font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage"></span> Imaginary Dispatch
+              </span>
+              <span class="text-borderSubtle">→</span>
+              <span class="inline-flex items-center gap-1 text-sage font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage"></span> Virtual Transit
+              </span>
+              <span class="text-borderSubtle">→</span>
+              <span class="inline-flex items-center gap-1 text-sage font-semibold bg-sageSoft px-2 py-0.5 rounded-full">
+                ✓ Saved in Your Bank
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openGoalModal() {
+      document.getElementById('goal-name-input').value = state.goal.name;
+      document.getElementById('goal-target-input').value = state.goal.target;
+      document.getElementById('goal-modal').classList.remove('hidden');
+      document.getElementById('goal-modal').classList.add('flex');
+    }
+
+    function closeGoalModal() {
+      document.getElementById('goal-modal').classList.add('hidden');
+      document.getElementById('goal-modal').classList.remove('flex');
+    }
+
+    function saveGoal(e) {
+      e.preventDefault();
+      state.goal.name = document.getElementById('goal-name-input').value.trim() || 'Savings Goal';
+      state.goal.target = parseInt(document.getElementById('goal-target-input').value, 10) || 25000;
+      saveState();
+      renderHistory();
+      closeGoalModal();
+      showToast('Savings goal updated');
+    }
+
+    function resetHistoryPrompt() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+      document.getElementById('reset-modal').classList.add('flex');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+      document.getElementById('reset-modal').classList.remove('flex');
+    }
+
+    function confirmResetHistory() {
+      state.orders = [];
+      saveState();
+      updateHeaderMetrics();
+      renderHistory();
+      closeResetModal();
+      showToast('History cleared');
+    }
+
+    /* =====================================================================
+       GENTLE FLASH TIMER
+    ===================================================================== */
+    function startFlashTimer() {
+      const el = document.getElementById('flash-timer');
+      setInterval(() => {
+        if (state.timerSeconds <= 0) state.timerSeconds = 14 * 60 + 59;
+        state.timerSeconds--;
+        const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+        const secs = String(state.timerSeconds % 60).padStart(2, '0');
+        el.textContent = `${mins}:${secs} remaining`;
+      }, 1000);
+    }
+
+    /* =====================================================================
+       CUELINKS /api/deals SERVERLESS HOOK
+    ===================================================================== */
+    async function fetchFromApiDeals(silent = true) {
+      try {
+        const res = await fetch('/api/deals');
+        if (!res.ok) return false;
+        const data = await res.json();
+        const deals = Array.isArray(data.deals) ? data.deals : [];
+        if (deals.length === 0) return false;
+
+        state.feedProducts = deals.map((d, i) => ({
+          id: d.id || ('api_' + i),
+          name: d.name || 'Flash Deal',
+          category: d.category || 'Tech',
+          retailPrice: d.retailPrice || 2999,
+          discountPct: d.discountPct || 75,
+          storeName: d.storeName || 'Partner Store',
+          affiliateUrl: d.affiliateUrl || '',
+          imageUrl: d.imageUrl || '',
+          icon: 'spark',
+          bg: '#EAECE8',
+          accent: '#2F6F4E'
+        }));
+
+        renderProducts();
+        updateFeedStatusLabel();
+        if (!silent) showToast(`Synced ${deals.length} live CueLinks offers!`);
+        return true;
+      } catch (e) {
+        // Silently fall back to CSV feed or built-in catalog when no backend is present
+        return false;
+      }
+    }
+
+    /* =====================================================================
+       INIT
+    ===================================================================== */
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadState();
+      renderCategoryFilters();
+      renderProducts();
+      updateHeaderMetrics();
+      switchTab('shop');
+      startFlashTimer();
+      // 1. Try custom Google Sheet CSV if configured
+      if (state.csvUrl) {
+        await fetchAndParseCsv(state.csvUrl, true);
+      } else {
+        // 2. Otherwise try live Vercel /api/deals endpoint (CueLinks)
+        await fetchFromApiDeals(true);
+      }
+    });
+  </script>
+</body>
+</html>
