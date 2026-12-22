@@ -35,7 +35,7 @@
   <style>
     /* Base styling & smooth transitions */
     body {
-      background-color: #F7F7F5;
+      background-color: #EAEDED;
       color: #1A1A18;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -105,46 +105,44 @@
   <!-- Confetti Canvas for Order Confirmation -->
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
-
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-[#F7F7F5]/90 backdrop-blur-md border-b border-borderSubtle">
+  <!-- Top Navigation Bar (Amazon-inspired deep navy) -->
+  <header class="sticky top-0 z-40 bg-[#131921] text-white shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-auto py-3 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-3">
       
       <!-- Brand Logo & Name -->
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('shop')">
-        <div class="w-9 h-9 rounded-xl bg-sage flex items-center justify-center text-white shadow-sm shrink-0">
-          <!-- Minimalist Shield / Spark SVG -->
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            <path d="m9 12 2 2 4-4"></path>
+        <div class="w-9 h-9 rounded-xl bg-[#232F3E] border border-white/15 flex items-center justify-center shadow-sm shrink-0">
+          <!-- Minimalist Amazon-inspired Tag + Warm Amber Smile SVG -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M5 10.5L12 4.5L19 10.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6.5 15.5C9.5 18.2 14.5 18.2 17.5 15.5" stroke="#FF9900" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M15.8 15.3L18.2 15.1L17.4 17.4" stroke="#FF9900" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div class="leading-tight">
-          <div class="font-semibold text-[15px] tracking-tight text-ink">DealDopamine</div>
-          <div class="text-[11px] text-mutedInk hidden sm:block">Guilt-free retail therapy</div>
+          <div class="font-bold text-[15px] tracking-tight text-white">Deal<span class="text-[#FF9900]">Dopamine</span></div>
+          <div class="text-[11px] text-gray-300 hidden sm:block">Guilt-free retail therapy</div>
         </div>
       </div>
 
       <!-- Center / Prominent Live Savings Pill -->
-      <div class="order-3 sm:order-2 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sageSoft border border-sage/20">
-        <span class="w-2 h-2 rounded-full bg-sage pulse-dot"></span>
-        <span class="text-xs text-sage font-medium">Real Money Saved</span>
-        <span id="nav-saved-amount" class="text-xs sm:text-sm font-semibold text-sage tabular-nums">₹0</span>
+      <div class="order-3 sm:order-2 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#232F3E] border border-[#FF9900]/40">
+        <span class="w-2 h-2 rounded-full bg-[#FF9900] pulse-dot"></span>
+        <span class="text-xs text-gray-200 font-medium">Real Money Saved</span>
+        <span id="nav-saved-amount" class="text-xs sm:text-sm font-semibold text-[#FF9900] tabular-nums">₹0</span>
       </div>
 
       <!-- Right Actions: Feed Settings + Add Custom Craving (Admin Only) -->
       <div id="admin-header-actions" class="hidden order-2 sm:order-3 items-center gap-2">
         <button onclick="openFeedModal()" title="Store Settings / CSV Feed"
-          class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-borderSubtle text-mutedInk hover:text-ink hover:border-ink/30 active:scale-[0.98] transition-all shadow-sm">
+          class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#232F3E] border border-white/15 text-gray-200 hover:text-white hover:border-[#FF9900] active:scale-[0.98] transition-all shadow-sm">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
         <button onclick="openCravingModal()"
-          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-ink text-white text-xs sm:text-[13px] font-medium hover:bg-[#2E2E2A] active:scale-[0.98] transition-all shadow-sm">
+          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[#FFD814] text-[#0F1111] text-xs sm:text-[13px] font-semibold hover:bg-[#F7CA00] active:scale-[0.98] transition-all shadow-sm">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -156,19 +154,21 @@
     </div>
 
     <!-- Navigation Tabs Strip -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto pb-0 border-t border-borderSubtle/60 sm:border-t-0">
-      <button id="tab-btn-shop" onclick="switchTab('shop')"
-        class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap">
-        Shop Deals
-      </button>
-      <button id="tab-btn-cart" onclick="switchTab('cart')"
-        class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5">
-        Cart <span id="nav-cart-count" class="px-1.5 py-0.5 rounded-full text-[11px] bg-stoneBg border border-borderSubtle text-mutedInk tabular-nums">0</span>
-      </button>
-      <button id="tab-btn-history" onclick="switchTab('history')"
-        class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap">
-        Saved History
-      </button>
+    <div class="bg-[#232F3E]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto pb-0">
+        <button id="tab-btn-shop" onclick="switchTab('shop')"
+          class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap">
+          Shop Deals
+        </button>
+        <button id="tab-btn-cart" onclick="switchTab('cart')"
+          class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5">
+          Cart <span id="nav-cart-count" class="px-1.5 py-0.5 rounded-full text-[11px] bg-[#FF9900] text-[#0F1111] font-bold tabular-nums">0</span>
+        </button>
+        <button id="tab-btn-history" onclick="switchTab('history')"
+          class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap">
+          Saved History
+        </button>
+      </div>
     </div>
   </header>
 
@@ -717,12 +717,12 @@
             timerSeconds: state.timerSeconds
           };
         } else {
-          // Pre-seed on first load
-          state.orders = SEED_ORDERS;
+          // Start fresh at ₹0 for first-time visitors
+          state.orders = [];
           saveState();
         }
       } catch (e) {
-        state.orders = SEED_ORDERS;
+        state.orders = [];
       }
     }
 
@@ -795,11 +795,11 @@
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
         if (t === tab) {
-          btn.classList.add('border-ink', 'text-ink');
-          btn.classList.remove('border-transparent', 'text-mutedInk');
+          btn.classList.add('border-[#FF9900]', 'text-white');
+          btn.classList.remove('border-transparent', 'text-gray-300');
         } else {
-          btn.classList.remove('border-ink', 'text-ink');
-          btn.classList.add('border-transparent', 'text-mutedInk');
+          btn.classList.remove('border-[#FF9900]', 'text-white');
+          btn.classList.add('border-transparent', 'text-gray-300');
         }
       });
       if (tab === 'cart') renderCart();
@@ -877,7 +877,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <button onclick="addToCart('${p.id}')"
-                  class="flex-1 py-2.5 rounded-xl bg-stoneBg border border-borderSubtle text-ink text-xs font-semibold hover:bg-ink hover:text-white hover:border-ink active:scale-[0.98] transition-all">
+                  class="flex-1 py-2.5 rounded-full bg-[#FFD814] border border-[#FCD200] text-[#0F1111] text-xs font-semibold hover:bg-[#F7CA00] active:scale-[0.98] transition-all shadow-sm">
                   Add to Dummy Cart
                 </button>
                 ${affiliateLinkHTML}
