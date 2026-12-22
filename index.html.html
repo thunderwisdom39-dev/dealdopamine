@@ -648,7 +648,7 @@
     ===================================================================== */
     const STORAGE_KEY = 'dealdopamine_state_v1';
     const ADMIN_SECRET = 'satya228';
-    const DEFAULT_CSV_URL = 'https://docs.google.com/spreadsheets/d/1Bkb1F18q-9-q0sZiswk2WFBvxf8Zy6zODHZbyTTl0eQ/export?format=csv';
+    const DEFAULT_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMGUq-WmQoyRPJ9SdGmGf-aqoeDtD-5qMDV1CaMQMsT_YblHBNZcjWOr1dEAFMhaKcPORk1d9F-qFb/pub?output=csv';
     const IS_ADMIN = new URLSearchParams(window.location.search).get('admin') === ADMIN_SECRET;
 
     // Curated catalog with minimalist SVG icon keys, calm color palettes, and affiliate links
@@ -864,6 +864,7 @@
                 ${p.discountPct}% OFF
               </span>
               ${p.isCustom ? `<span class="absolute bottom-2.5 left-3 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sage text-white">Custom Craving</span>` : ''}
+              ${p.isCustom && IS_ADMIN ? `<button onclick="deleteCustomProduct('${p.id}')" title="Remove custom item (Admin only)" class="absolute bottom-2.5 right-3 w-6 h-6 rounded-full bg-white/90 border border-borderSubtle text-terracotta hover:bg-terracotta hover:text-white flex items-center justify-center text-xs font-bold shadow-sm transition-colors">×</button>` : ''}
             </div>
 
             <!-- Info -->
@@ -1107,6 +1108,16 @@
       closeCravingModal();
       switchTab('shop');
       showToast(`Posted "${item.name}" to your feed`);
+    }
+
+    function deleteCustomProduct(productId) {
+      if (!IS_ADMIN) return;
+      state.customProducts = state.customProducts.filter(p => p.id !== productId);
+      state.cart = state.cart.filter(c => c.id !== productId);
+      saveState();
+      updateHeaderMetrics();
+      renderProducts();
+      showToast('Custom craving removed');
     }
 
     /* =====================================================================
