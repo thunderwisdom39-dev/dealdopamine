@@ -134,8 +134,8 @@
         <span id="nav-saved-amount" class="text-xs sm:text-sm font-semibold text-sage tabular-nums">₹0</span>
       </div>
 
-      <!-- Right Actions: Feed Settings + Add Custom Craving -->
-      <div class="order-2 sm:order-3 flex items-center gap-2">
+      <!-- Right Actions: Feed Settings + Add Custom Craving (Admin Only) -->
+      <div id="admin-header-actions" class="hidden order-2 sm:order-3 items-center gap-2">
         <button onclick="openFeedModal()" title="Store Settings / CSV Feed"
           class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-borderSubtle text-mutedInk hover:text-ink hover:border-ink/30 active:scale-[0.98] transition-all shadow-sm">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -194,9 +194,9 @@
           </p>
         </div>
 
-        <!-- Quick Custom Craving CTA Card -->
-        <button onclick="openCravingModal()"
-          class="hidden md:flex items-center gap-3 px-4 py-3 rounded-2xl bg-surface border border-borderSubtle hover:border-sage/40 transition-all text-left group shrink-0">
+        <!-- Quick Custom Craving CTA Card (Admin Only) -->
+        <button id="admin-cta-card" onclick="openCravingModal()"
+          class="hidden items-center gap-3 px-4 py-3 rounded-2xl bg-surface border border-borderSubtle hover:border-sage/40 transition-all text-left group shrink-0">
           <div class="w-9 h-9 rounded-xl bg-sageSoft text-sage flex items-center justify-center group-hover:scale-105 transition-transform">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 5v14M5 12h14"></path>
@@ -241,7 +241,7 @@
           <button onclick="switchTab('shop')" class="px-4 py-2 rounded-xl bg-ink text-white text-sm font-medium hover:bg-[#2E2E2A] transition-colors">
             Explore Flash Deals
           </button>
-          <button onclick="openCravingModal()" class="px-4 py-2 rounded-xl bg-surface border border-borderSubtle text-ink text-sm font-medium hover:bg-stoneBg transition-colors">
+          <button id="admin-empty-cart-btn" onclick="openCravingModal()" class="hidden px-4 py-2 rounded-xl bg-surface border border-borderSubtle text-ink text-sm font-medium hover:bg-stoneBg transition-colors">
             + Add Custom Craving
           </button>
         </div>
@@ -647,6 +647,9 @@
        DEALDOPAMINE - STATE & DATA
     ===================================================================== */
     const STORAGE_KEY = 'dealdopamine_state_v1';
+    const ADMIN_SECRET = 'satya228';
+    const DEFAULT_CSV_URL = 'https://docs.google.com/spreadsheets/d/1Bkb1F18q-9-q0sZiswk2WFBvxf8Zy6zODHZbyTTl0eQ/export?format=csv';
+    const IS_ADMIN = new URLSearchParams(window.location.search).get('admin') === ADMIN_SECRET;
 
     // Curated catalog with minimalist SVG icon keys, calm color palettes, and affiliate links
     const DEFAULT_PRODUCTS = [
@@ -1532,18 +1535,37 @@
     /* =====================================================================
        INIT
     ===================================================================== */
+    function applyAdminVisibility() {
+      if (!IS_ADMIN) return;
+      const headerActions = document.getElementById('admin-header-actions');
+      if (headerActions) {
+        headerActions.classList.remove('hidden');
+        headerActions.classList.add('flex');
+      }
+      const ctaCard = document.getElementById('admin-cta-card');
+      if (ctaCard) {
+        ctaCard.classList.remove('hidden');
+        ctaCard.classList.add('md:flex');
+      }
+      const emptyBtn = document.getElementById('admin-empty-cart-btn');
+      if (emptyBtn) {
+        emptyBtn.classList.remove('hidden');
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       loadState();
+      applyAdminVisibility();
       renderCategoryFilters();
       renderProducts();
       updateHeaderMetrics();
       switchTab('shop');
       startFlashTimer();
-      // 1. Try custom Google Sheet CSV if configured
-      if (state.csvUrl) {
-        await fetchAndParseCsv(state.csvUrl, true);
-      } else {
-        // 2. Otherwise try live Vercel /api/deals endpoint (CueLinks)
+      // 1. Always load the configured Google Sheet CSV (admin override or default sheet)
+      const activeCsvUrl = state.csvUrl || DEFAULT_CSV_URL;
+      const csvLoaded = await fetchAndParseCsv(activeCsvUrl, true);
+      // 2. Fall back to live Vercel /api/deals endpoint (CueLinks) if CSV fails
+      if (!csvLoaded) {
         await fetchFromApiDeals(true);
       }
     });
