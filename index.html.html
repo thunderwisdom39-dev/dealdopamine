@@ -962,6 +962,55 @@
       return state.orders.reduce((sum, o) => sum + (o.retailTotal || 0), 0);
     }
 
+    function guessIconFromName(name = '') {
+      const t = name.toLowerCase();
+      if (/headphone|earbud|airpod|audio|speaker|sound/.test(t)) return 'headphones';
+      if (/coffee|espresso|mug|tea|kitchen|blender|cup/.test(t)) return 'coffee';
+      if (/keyboard|mouse|laptop|gaming|console|pad/.test(t)) return 'keyboard';
+      if (/watch|smartwatch|band|clock|fitness/.test(t)) return 'watch';
+      if (/shirt|tee|jacket|dress|shoe|sneaker|jean|hoodie|wear|fashion/.test(t)) return 'shirt';
+      if (/lamp|light|led|decor|bulb/.test(t)) return 'lamp';
+      if (/bag|backpack|wallet|tote|satchel|luggage/.test(t)) return 'bag';
+      if (/monitor|tv|screen|sunglass|glass|camera|phone/.test(t)) return 'monitor';
+      return 'spark';
+    }
+
+    function getAutoImageUrl(productName) {
+      // Disabled Pollinations AI due to its 1-image-per-45-seconds free rate limit
+      return '';
+    }
+
+    function getProductEmojiAndBg(name = '', category = '') {
+      const t = (name + ' ' + category).toLowerCase();
+      if (/sunglass|eyewear|goggle|wayfarer|glass/.test(t)) return { emoji: '🕶️', bg: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)' };
+      if (/shirt|tee|t-shirt|top|kurta|polo|linen/.test(t)) return { emoji: '👕', bg: 'linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)' };
+      if (/jacket|hoodie|coat|sweater|blazer|denim/.test(t)) return { emoji: '🧥', bg: 'linear-gradient(135deg, #E2E8F0 0%, #CBD5E1 100%)' };
+      if (/dress|saree|gown|skirt|lehenga/.test(t)) return { emoji: '👗', bg: 'linear-gradient(135deg, #FCE7F3 0%, #FBCFE8 100%)' };
+      if (/shoe|sneaker|boot|heel|sandal|loafer|footwear|running/.test(t)) return { emoji: '👟', bg: 'linear-gradient(135deg, #EEF2FF 0%, #C7D2FE 100%)' };
+      if (/headphone|headset|earbud|airpod|earphone/.test(t)) return { emoji: '🎧', bg: 'linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%)' };
+      if (/speaker|soundbar|audio/.test(t)) return { emoji: '🔊', bg: 'linear-gradient(135deg, #E0E7FF 0%, #C7D2FE 100%)' };
+      if (/watch|smartwatch|chronograph|band|fitness/.test(t)) return { emoji: '⌚', bg: 'linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%)' };
+      if (/laptop|macbook|notebook/.test(t)) return { emoji: '💻', bg: 'linear-gradient(135deg, #E0F2FE 0%, #DBEAFE 100%)' };
+      if (/phone|iphone|mobile|smartphone|android/.test(t)) return { emoji: '📱', bg: 'linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%)' };
+      if (/keyboard/.test(t)) return { emoji: '⌨️', bg: 'linear-gradient(135deg, #F1F5F9 0%, #E2E8F0 100%)' };
+      if (/mouse/.test(t)) return { emoji: '🖱️', bg: 'linear-gradient(135deg, #F1F5F9 0%, #E2E8F0 100%)' };
+      if (/camera|lens|gopro|dslr/.test(t)) return { emoji: '📷', bg: 'linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%)' };
+      if (/game|console|ps5|xbox|controller|gaming/.test(t)) return { emoji: '🎮', bg: 'linear-gradient(135deg, #EDE9FE 0%, #C4B5FD 100%)' };
+      if (/coffee|espresso|mug|cup|tea|kettle|frother/.test(t)) return { emoji: '☕', bg: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)' };
+      if (/lamp|light|led|bulb/.test(t)) return { emoji: '💡', bg: 'linear-gradient(135deg, #FEF9C3 0%, #FDE047 60%)' };
+      if (/bag|backpack|tote|satchel|purse|handbag|luggage/.test(t)) return { emoji: '🎒', bg: 'linear-gradient(135deg, #FFEDD5 0%, #FED7AA 100%)' };
+      if (/wallet|belt/.test(t)) return { emoji: '👛', bg: 'linear-gradient(135deg, #FFEDD5 0%, #FDBA74 60%)' };
+      if (/perfume|fragrance|cologne|deodorant|mist/.test(t)) return { emoji: '🧴', bg: 'linear-gradient(135deg, #FCE7F3 0%, #FDE68A 100%)' };
+      if (/serum|cream|skincare|skin|lotion|moisturizer|face|lip|beauty/.test(t)) return { emoji: '✨', bg: 'linear-gradient(135deg, #E0F2FE 0%, #FCE7F3 100%)' };
+      if (/ring|necklace|jewelry|bracelet|earring|gold|silver/.test(t)) return { emoji: '💍', bg: 'linear-gradient(135deg, #FEF9C3 0%, #FBCFE8 100%)' };
+      if (/book|novel|journal|diary|notebook/.test(t)) return { emoji: '📚', bg: 'linear-gradient(135deg, #DCFCE7 0%, #E0F2FE 100%)' };
+      if (/plant|flower|decor|vase/.test(t)) return { emoji: '🪴', bg: 'linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%)' };
+      if (/tech/.test(t)) return { emoji: '🔌', bg: 'linear-gradient(135deg, #E0E7FF 0%, #E2E8F0 100%)' };
+      if (/home/.test(t)) return { emoji: '🏠', bg: 'linear-gradient(135deg, #FFEDD5 0%, #FEF3C7 100%)' };
+      if (/fashion/.test(t)) return { emoji: '🛍️', bg: 'linear-gradient(135deg, #FCE7F3 0%, #EDE9FE 100%)' };
+      return { emoji: '🎁', bg: 'linear-gradient(135deg, #EAF3EE 0%, #E0F2FE 100%)' };
+    }
+
     function getProductIconSVG(icon, accent) {
       const svgs = {
         headphones: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>`,
@@ -1105,9 +1154,13 @@
       grid.innerHTML = items.map(p => {
         const dummyPrice = Math.round(p.retailPrice * (1 - p.discountPct / 100));
         const proof = getSocialProof(p.id);
+        const emojiMeta = getProductEmojiAndBg(p.name, p.category);
         const visualHTML = p.imageUrl
-          ? `<img src="${p.imageUrl}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'" />`
-          : `<div class="transition-transform duration-300 group-hover:scale-105">${getProductIconSVG(p.icon, p.accent)}</div>`;
+          ? `<img src="${p.imageUrl}" alt="${p.name}" loading="lazy"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+            <div style="display:none; background: ${emojiMeta.bg};" class="w-full h-full items-center justify-center text-6xl select-none transition-transform duration-300 group-hover:scale-110">${emojiMeta.emoji}</div>`
+          : `<div class="w-full h-full flex items-center justify-center text-6xl select-none transition-transform duration-300 group-hover:scale-110" style="background: ${emojiMeta.bg};">${emojiMeta.emoji}</div>`;
         const storeLabel = p.storeName || 'Real Store';
         const affiliateLinkHTML = p.affiliateUrl
           ? `<a href="${p.affiliateUrl}" target="_blank" rel="noopener noreferrer sponsored" title="Compare real price on ${storeLabel}"
@@ -1119,7 +1172,7 @@
         return `
           <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col hover:border-[#CFCFC8] transition-all group">
             <!-- Minimalist Visual Container -->
-            <div class="relative rounded-xl h-40 flex items-center justify-center mb-4 overflow-hidden" style="background-color: ${p.bg || '#EAECE8'}">
+            <div class="relative rounded-xl h-40 flex items-center justify-center mb-4 overflow-hidden" style="background: ${p.imageUrl ? (p.bg || '#EAECE8') : emojiMeta.bg}">
               ${visualHTML}
               <span class="absolute top-3 left-3 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/85 backdrop-blur-sm text-ink border border-borderSubtle/60">
                 ${p.category}
@@ -1276,10 +1329,11 @@
 
         document.getElementById('mystery-rarity-badge').textContent = rarity;
         const visual = document.getElementById('mystery-product-visual');
-        visual.style.backgroundColor = pick.bg || '#EAECE8';
+        const pickEmoji = getProductEmojiAndBg(pick.name, pick.category);
+        visual.style.background = pick.imageUrl ? (pick.bg || '#EAECE8') : pickEmoji.bg;
         visual.innerHTML = pick.imageUrl
-          ? `<img src="${pick.imageUrl}" alt="${pick.name}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
-          : getProductIconSVG(pick.icon, pick.accent || '#2F6F4E');
+          ? `<img src="${pick.imageUrl}" alt="${pick.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" /><div style="display:none" class="w-full h-full items-center justify-center text-5xl select-none">${pickEmoji.emoji}</div>`
+          : `<span class="text-5xl select-none">${pickEmoji.emoji}</span>`;
 
         document.getElementById('mystery-product-name').textContent = pick.name;
         document.getElementById('mystery-dummy-price').textContent = formatINR(dummyPrice);
