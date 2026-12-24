@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DealDopamine — Guilt-free retail therapy</title>
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#131921" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="DealDopamine" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -175,6 +180,14 @@
         <span class="text-xs text-gray-200 font-medium hidden md:inline">Real Money Saved</span>
         <span id="nav-saved-amount" class="text-xs sm:text-sm font-semibold text-[#FF9900] tabular-nums">₹0</span>
       </div>
+
+      <!-- Catchy Install App Button (PWA) -->
+      <button id="install-app-btn" onclick="triggerInstallApp()"
+        class="order-3 sm:order-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FF9900] text-[#0F1111] text-[11px] sm:text-xs font-bold hover:bg-[#e68a00] transition-colors shrink-0 shadow-sm">
+        <span>📲</span>
+        <span class="hidden sm:inline">Get Free App</span>
+        <span class="sm:hidden">App</span>
+      </button>
 
       <!-- Sound Toggle Button (Optional Chimes) -->
       <button id="sound-toggle-btn" onclick="toggleSound()" title="Toggle sound effects"
@@ -809,6 +822,24 @@
           </a>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INSTALL APP INSTRUCTIONS (iOS / Desktop fallback) ==================== -->
+  <div id="install-help-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-sm p-6 shadow-xl text-center fade-in">
+      <div class="w-14 h-14 rounded-2xl bg-[#131921] text-[#FF9900] flex items-center justify-center mx-auto mb-3 text-2xl font-bold shadow-sm">
+        📲
+      </div>
+      <h3 class="text-lg font-semibold text-ink mb-1">Put DealDopamine on your phone</h3>
+      <p class="text-xs text-mutedInk mb-4">Instant 1-tap access whenever late-night shopping urges hit — 100% free & zero storage needed.</p>
+      <div class="text-left text-xs text-ink bg-stoneBg border border-borderSubtle rounded-xl p-3.5 space-y-2 mb-5">
+        <div><span class="font-semibold text-sage">Android (Chrome):</span> Tap the <b>⋮ menu</b> → <b>"Install app"</b> or <b>"Add to Home screen"</b>.</div>
+        <div><span class="font-semibold text-sage">iPhone (Safari):</span> Tap the <b>Share icon (⎋)</b> → <b>"Add to Home Screen"</b>.</div>
+      </div>
+      <button onclick="closeInstallHelpModal()" class="w-full py-2.5 rounded-xl bg-[#131921] text-white text-sm font-semibold hover:bg-[#232F3E] transition-colors">
+        Got it!
+      </button>
     </div>
   </div>
 
@@ -2052,7 +2083,52 @@
       if (!csvLoaded) {
         await fetchFromApiDeals(true);
       }
+      // 3. Register Service Worker for installable app support
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
     });
+
+    /* =====================================================================
+       PWA INSTALL APP PROMPT
+    ===================================================================== */
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('install-app-btn');
+      if (btn) btn.classList.add('hidden');
+      showToast('DealDopamine installed! 🎉');
+    });
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+      } else {
+        const modal = document.getElementById('install-help-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      }
+    }
+
+    function closeInstallHelpModal() {
+      const modal = document.getElementById('install-help-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
   </script>
 </body>
 </html>
