@@ -880,6 +880,104 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: ROAST MY CRAVING (#1 REALITY CHECK) ==================== -->
+  <div id="roast-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-sm p-5 sm:p-6 shadow-2xl fade-in">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-terracottaSoft text-terracotta mb-1">10-Second Reality Check</span>
+          <h3 id="roast-product-name" class="text-base font-semibold text-ink leading-snug"></h3>
+        </div>
+        <button onclick="closeRoastModal()" class="p-1 rounded-lg text-mutedInk hover:bg-stoneBg hover:text-ink shrink-0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-stoneBg border border-borderSubtle text-center mb-4">
+        <div class="text-[11px] text-mutedInk">Real price you're tempted to spend</div>
+        <div id="roast-price-display" class="text-2xl font-bold text-terracotta tabular-nums mt-0.5">₹0</div>
+      </div>
+
+      <div class="text-[11px] font-semibold text-mutedInk uppercase tracking-wider mb-2">That's literally equal to:</div>
+      <div id="roast-comparisons" class="grid grid-cols-2 gap-2.5 mb-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="roast-verdict" class="text-xs text-ink bg-[#FFF8EB] border border-[#FF9900]/30 rounded-xl p-3 mb-4 leading-relaxed"></div>
+
+      <div class="flex flex-col gap-2">
+        <button id="roast-resist-btn" class="w-full py-2.5 rounded-full bg-sage text-white text-xs font-semibold hover:bg-[#25593E] transition-colors">
+          Fake-Buy It Instead (Save ₹0)
+        </button>
+        <div class="flex gap-2">
+          <button onclick="copyRoastText()" class="flex-1 py-2 rounded-full border border-borderSubtle bg-surface text-ink text-xs font-medium hover:bg-stoneBg transition-colors">
+            Copy Roast
+          </button>
+          <a id="roast-real-link" href="#" target="_blank" rel="noopener noreferrer sponsored"
+            class="hidden flex-1 py-2 rounded-full bg-[#232F3E] text-white text-xs font-semibold text-center hover:bg-[#131921] transition-colors">
+            Still Buy Real ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: THERMAL FAKE RECEIPT (#6 SHAREABLE CARD) ==================== -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/55 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-xs sm:max-w-sm my-auto fade-in">
+      <!-- Thermal Paper Receipt -->
+      <div id="thermal-receipt-card" class="bg-[#FFFEFA] text-[#1A1A18] rounded-t-xl shadow-2xl px-5 py-6 font-mono text-xs border border-borderSubtle relative">
+        <div class="text-center border-b-2 border-dashed border-gray-300 pb-3 mb-3">
+          <div class="text-base font-bold tracking-tight">DEALDOPAMINE.IN</div>
+          <div class="text-[10px] text-gray-500 mt-0.5">OFFICIAL ₹0.00 RETAIL THERAPY RECEIPT</div>
+          <div id="receipt-meta-line" class="text-[10px] text-gray-500 mt-1"></div>
+        </div>
+
+        <div id="receipt-items-list" class="space-y-1.5 border-b-2 border-dashed border-gray-300 pb-3 mb-3 max-h-48 overflow-y-auto">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="space-y-1 text-[11px] border-b-2 border-dashed border-gray-300 pb-3 mb-3">
+          <div class="flex justify-between">
+            <span class="text-gray-600">TOTAL CRAVINGS:</span>
+            <span id="receipt-total-items" class="font-bold">0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">WOULD HAVE SPENT:</span>
+            <span id="receipt-would-spend" class="font-bold">₹0</span>
+          </div>
+          <div class="flex justify-between text-emerald-700">
+            <span>WILLPOWER DISCOUNT:</span>
+            <span id="receipt-discount" class="font-bold">-₹0</span>
+          </div>
+          <div class="flex justify-between text-sm font-bold pt-1 border-t border-gray-200 mt-1">
+            <span>ACTUALLY CHARGED:</span>
+            <span>₹0.00</span>
+          </div>
+        </div>
+
+        <div class="text-center text-[10px] text-gray-500 leading-relaxed">
+          <div class="font-bold text-gray-800">THANK YOU FOR KEEPING YOUR CASH!</div>
+          <div>Screenshot & share on Instagram Stories</div>
+          <div class="mt-1 tracking-widest text-gray-400">||||| || ||| |||| ||| ||||</div>
+        </div>
+      </div>
+
+      <!-- Receipt Actions -->
+      <div class="bg-[#131921] rounded-b-xl p-3 flex flex-col gap-2 shadow-xl">
+        <div class="flex gap-2">
+          <button onclick="copyReceiptText()" class="flex-1 py-2.5 rounded-lg bg-[#FF9900] text-[#0F1111] text-xs font-bold hover:bg-[#e68a00] transition-colors">
+            Copy Text
+          </button>
+          <button onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-lg bg-[#232F3E] text-white text-xs font-semibold hover:bg-white/15 transition-colors">
+            Close
+          </button>
+        </div>
+        <div class="text-[10px] text-gray-400 text-center">Tip: Take a screenshot of the white receipt above to post on Stories!</div>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* =====================================================================
        DEALDOPAMINE - STATE & DATA
@@ -1235,12 +1333,19 @@
                 <span class="text-xs text-mutedInk line-through tabular-nums">${formatINR(p.retailPrice)}</span>
                 <span class="text-[11px] font-medium text-sage ml-auto">Dummy Price</span>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="addToCart('${p.id}')"
-                  class="flex-1 py-2.5 rounded-full bg-[#FFD814] border border-[#FCD200] text-[#0F1111] text-xs font-semibold hover:bg-[#F7CA00] active:scale-[0.98] transition-all shadow-sm">
-                  Add to Dummy Cart
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-2">
+                  <button onclick="addToCart('${p.id}')"
+                    class="flex-1 py-2.5 rounded-full bg-[#FFD814] border border-[#FCD200] text-[#0F1111] text-xs font-semibold hover:bg-[#F7CA00] active:scale-[0.98] transition-all shadow-sm">
+                    Add to Dummy Cart
+                  </button>
+                  ${affiliateLinkHTML}
+                </div>
+                <button onclick="openRoastModal('${p.id}')"
+                  class="w-full py-1.5 rounded-full border border-terracotta/30 bg-terracottaSoft/60 text-terracotta text-[11px] font-semibold hover:bg-terracottaSoft transition-colors flex items-center justify-center gap-1">
+                  <span>🔥</span>
+                  <span>Roast My Craving</span>
                 </button>
-                ${affiliateLinkHTML}
               </div>
             </div>
           </div>
@@ -2029,10 +2134,147 @@
       showToast('Impulse win locked in! 🎉');
     }
 
+    /* =====================================================================
+       ROAST MY CRAVING (#1 REALITY CHECK)
+    ===================================================================== */
+    let currentRoastText = '';
+
+    function openRoastModal(productId) {
+      const p = getAllProducts().find(x => x.id === productId);
+      if (!p) return;
+
+      const price = p.retailPrice;
+      const biryanis = Math.max(1, Math.round(price / 300));
+      const chais = Math.max(1, Math.round(price / 20));
+      const spotifyMonths = Math.max(1, Math.round(price / 119));
+      const goaPct = Math.min(100, Math.max(1, Math.round((price / 12000) * 100)));
+
+      document.getElementById('roast-product-name').textContent = p.name;
+      document.getElementById('roast-price-display').textContent = formatINR(price);
+
+      document.getElementById('roast-comparisons').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-stoneBg border border-borderSubtle text-center">
+          <div class="text-lg">🍛</div>
+          <div class="text-xs font-bold text-ink tabular-nums">${biryanis} plates</div>
+          <div class="text-[10px] text-mutedInk">of Chicken Biryani</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-stoneBg border border-borderSubtle text-center">
+          <div class="text-lg">☕</div>
+          <div class="text-xs font-bold text-ink tabular-nums">${chais} cups</div>
+          <div class="text-[10px] text-mutedInk">of cutting Chai</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-stoneBg border border-borderSubtle text-center">
+          <div class="text-lg">🎵</div>
+          <div class="text-xs font-bold text-ink tabular-nums">${spotifyMonths} months</div>
+          <div class="text-[10px] text-mutedInk">of Spotify Premium</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-stoneBg border border-borderSubtle text-center">
+          <div class="text-lg">✈️</div>
+          <div class="text-xs font-bold text-ink tabular-nums">${goaPct}%</div>
+          <div class="text-[10px] text-mutedInk">of a Goa flight</div>
+        </div>
+      `;
+
+      const verdicts = [
+        `If you still genuinely want this in 48 hours, buy it. Otherwise, congrats—you just saved ${formatINR(price)}!`,
+        `Future you will definitely thank present you for skipping ${biryanis} plates of biryani worth of impulse spending.`,
+        `Pro tip: Add it to your Dummy Cart first and check out for ₹0.00 to satisfy the craving!`
+      ];
+      document.getElementById('roast-verdict').textContent = verdicts[Math.floor(Math.random() * verdicts.length)];
+
+      currentRoastText = `🔥 DealDopamine Reality Check:\n"${p.name}" costs ${formatINR(price)}!\nThat's literally:\n• ${biryanis} plates of Biryani 🍛\n• ${chais} cups of Chai ☕\n• ${spotifyMonths} months of Spotify 🎵\n• ${goaPct}% of a Goa flight ✈️\n\nRoast your cravings for free: https://dealdopamine.in`;
+
+      const resistBtn = document.getElementById('roast-resist-btn');
+      resistBtn.textContent = `Fake-Buy It Instead (Save ${formatINR(price)})`;
+      resistBtn.onclick = () => {
+        addToCart(p.id);
+        closeRoastModal();
+      };
+
+      const realLink = document.getElementById('roast-real-link');
+      if (p.affiliateUrl) {
+        realLink.href = p.affiliateUrl;
+        realLink.classList.remove('hidden');
+      } else {
+        realLink.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('roast-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      playSound('pop');
+    }
+
+    function closeRoastModal() {
+      const modal = document.getElementById('roast-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyRoastText() {
+      if (!currentRoastText) return;
+      const ta = document.createElement('textarea');
+      ta.value = currentRoastText;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Roast copied! Share it on WhatsApp/Instagram.');
+      } catch (e) {
+        showToast('Could not copy roast');
+      }
+      ta.remove();
+    }
+
+    /* =====================================================================
+       THERMAL FAKE RECEIPT (#6 SHAREABLE CARD)
+    ===================================================================== */
     function shareSavingsReceipt() {
       const totalSaved = getTotalSaved();
+      const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('receipt-meta-line').textContent = `${dateStr} • ${timeStr} • ${state.orders.length} orders`;
+
+      const listEl = document.getElementById('receipt-items-list');
+      const allItems = [];
+      state.orders.forEach(o => {
+        (o.items || []).forEach(i => allItems.push(i));
+      });
+
+      if (allItems.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-gray-500 py-2">No items resisted yet!<br/>Fake-buy something in Shop Deals first.</div>`;
+      } else {
+        listEl.innerHTML = allItems.slice(0, 12).map(item => `
+          <div class="flex justify-between gap-2 text-[11px]">
+            <span class="truncate flex-1">${item.qty > 1 ? item.qty + 'x ' : ''}${item.name}</span>
+            <span class="shrink-0 tabular-nums font-semibold">${formatINR(item.retailPrice * (item.qty || 1))}</span>
+          </div>
+        `).join('');
+        if (allItems.length > 12) {
+          listEl.innerHTML += `<div class="text-center text-[10px] text-gray-500 pt-1">+ ${allItems.length - 12} more resisted items</div>`;
+        }
+      }
+
+      document.getElementById('receipt-total-items').textContent = allItems.reduce((s, i) => s + (i.qty || 1), 0);
+      document.getElementById('receipt-would-spend').textContent = formatINR(totalSaved);
+      document.getElementById('receipt-discount').textContent = '-' + formatINR(totalSaved);
+
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      playSound('pop');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyReceiptText() {
+      const totalSaved = getTotalSaved();
       const count = state.orders.length;
-      const text = `🧾 My DealDopamine Receipt:\n• Fake-orders placed: ${count}\n• Real money protected: ${formatINR(totalSaved)}\n• Actually charged to my bank: ₹0.00\n\nTry guilt-free shopping: ${window.location.origin}`;
+      const text = `🧾 My DealDopamine Receipt:\n• Fake-orders placed: ${count}\n• Real money protected: ${formatINR(totalSaved)}\n• Actually charged to my bank: ₹0.00\n\nTry guilt-free shopping: https://dealdopamine.in`;
       const ta = document.createElement('textarea');
       ta.value = text;
       document.body.appendChild(ta);
