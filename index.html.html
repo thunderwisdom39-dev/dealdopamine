@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="cuelinks-verification" content="VERIFY-CL-MMEEUF3T">
   <title>DealDopamine — Guilt-Free Retail Therapy & Best India Deals</title>
-  <meta name="description" content="Stop impulse buying with DealDopamine. Shop curated Amazon India, Myntra, Flipkart & Nykaa deals for ₹0, track real money saved, and grab verified lowest prices." />
+  <meta name="description" content="Stop impulse buying with DealDopamine. Shop curated Amazon India, Myntra, Flipkart & Nykaa deals for ₹0, track real money saved, and check current store prices when you genuinely want an item." />
   <meta name="keywords" content="stop impulse buying India, fake shopping simulator, guilt free shopping, Amazon India deals, curated deals under 999, retail therapy app, DealDopamine" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://dealdopamine.in/" />
@@ -167,18 +167,16 @@
     <button onclick="dismissLiveActivity()" class="text-mutedInk hover:text-ink text-sm leading-none px-1 shrink-0" aria-label="Dismiss">×</button>
   </div>
 
-  <!-- Top Navigation Bar (Amazon-inspired deep navy) -->
+  <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-40 bg-[#131921] text-white shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-auto py-3 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-3">
       
       <!-- Brand Logo & Name -->
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('shop')">
         <div class="w-9 h-9 rounded-xl bg-[#232F3E] border border-white/15 flex items-center justify-center shadow-sm shrink-0">
-          <!-- Minimalist Amazon-inspired Tag + Warm Amber Smile SVG -->
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M5 10.5L12 4.5L19 10.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M6.5 15.5C9.5 18.2 14.5 18.2 17.5 15.5" stroke="#FF9900" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M15.8 15.3L18.2 15.1L17.4 17.4" stroke="#FF9900" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Original DealDopamine Spark-Bag Icon (Amazon-safe) -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" stroke="#FF9900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#FF9900" fill-opacity="0.18"/>
           </svg>
         </div>
         <div class="leading-tight">
@@ -187,7 +185,7 @@
         </div>
       </div>
 
-      <!-- Live Search Bar (Amazon-inspired) -->
+      <!-- Live Search Bar -->
       <div class="order-4 sm:order-2 w-full sm:flex-1 sm:max-w-md relative">
         <input id="header-search-input" type="search" oninput="handleSearchInput(this.value)" placeholder="Search headphones, sneakers, skincare..."
           class="w-full pl-3.5 pr-9 py-2 rounded-xl bg-white text-[#0F1111] text-xs sm:text-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FF9900]" />
@@ -312,7 +310,7 @@
               <span>🎁</span>
               <span>Free Mystery Deal Boxes</span>
             </div>
-            <p class="text-[11px] text-mutedInk">Tap a box to unlock a random curated deal — ₹0 to open, real prices inside.</p>
+            <p class="text-[11px] text-mutedInk">Tap a box to unlock a random curated deal — ₹0 to open, real store links inside.</p>
           </div>
           <span class="text-[11px] font-medium text-sage bg-sageSoft px-2.5 py-1 rounded-full">100% Free to Open</span>
         </div>
@@ -562,16 +560,21 @@
         Instead of spending real money late at night, add trending tech, fashion, home, and self-care finds from
         <strong>Amazon India, Myntra, Flipkart, and Nykaa</strong> to your dummy cart, stack outrageous coupons like
         <code>SAVE50</code>, and check out with <strong>₹0.00 charged</strong>. Track how much real money you protect,
-        unlock free Mystery Deal Boxes, and when you genuinely still want an item later, tap straight through to the verified store link.
+        unlock free Mystery Deal Boxes, and when you genuinely still want an item later, tap straight through to check the current store price.
       </p>
     </div>
   </section>
 
   <!-- Footer -->
   <footer class="border-t border-borderSubtle bg-surface/50 py-5">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mutedInk text-center sm:text-left">
-      <div>As an affiliate partner, DealDopamine may earn a commission from qualifying purchases. No real money is charged during dummy checkout.</div>
-      <div class="tabular-nums shrink-0">Built for calmer spending habits.</div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-1.5 text-xs text-mutedInk text-center sm:text-left">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div>As an Amazon Associate I earn from qualifying purchases. No real money is charged during dummy checkout.</div>
+        <div class="tabular-nums shrink-0">Built for calmer spending habits.</div>
+      </div>
+      <div class="text-[11px] text-mutedInk/80">
+        Displayed prices, discounts, and ratings are simulated for entertainment. Click any store link to view live pricing and availability.
+      </div>
     </div>
   </footer>
 
@@ -766,9 +769,9 @@
         <div id="confirmed-affiliate-card" class="hidden text-left p-4 rounded-2xl bg-[#FFF8EB] border border-[#FF9900]/40 mb-5">
           <div class="flex items-center gap-1.5 text-xs font-bold text-[#0F1111]">
             <span>🔥</span>
-            <span>Still genuinely need it? Grab the lowest real price</span>
+            <span>Still genuinely need it? Check current store price</span>
           </div>
-          <p class="text-[11px] text-[#565959] mt-0.5 mb-3">You saved money by waiting — if it's still on your mind, check today's verified store price:</p>
+          <p class="text-[11px] text-[#565959] mt-0.5 mb-3">You saved money by waiting — if it's still on your mind, view live pricing on the store:</p>
           <div id="confirmed-affiliate-links" class="flex flex-col gap-2 max-h-40 overflow-y-auto">
             <!-- Populated by JS -->
           </div>
@@ -855,7 +858,7 @@
           </button>
           <a id="mystery-real-link" href="#" target="_blank" rel="noopener noreferrer sponsored"
             class="hidden w-full py-2.5 rounded-full bg-[#232F3E] text-white text-xs font-semibold hover:bg-[#131921] transition-colors">
-            Grab Real Price ↗
+            Check Price on Store ↗
           </a>
         </div>
       </div>
@@ -894,7 +897,7 @@
       </div>
 
       <div class="p-3.5 rounded-xl bg-stoneBg border border-borderSubtle text-center mb-4">
-        <div class="text-[11px] text-mutedInk">Real price you're tempted to spend</div>
+        <div class="text-[11px] text-mutedInk">Estimated price you're tempted to spend</div>
         <div id="roast-price-display" class="text-2xl font-bold text-terracotta tabular-nums mt-0.5">₹0</div>
       </div>
 
@@ -915,7 +918,7 @@
           </button>
           <a id="roast-real-link" href="#" target="_blank" rel="noopener noreferrer sponsored"
             class="hidden flex-1 py-2 rounded-full bg-[#232F3E] text-white text-xs font-semibold text-center hover:bg-[#131921] transition-colors">
-            Still Buy Real ↗
+            Check Store ↗
           </a>
         </div>
       </div>
@@ -1298,7 +1301,7 @@
           : `<div class="w-full h-full flex items-center justify-center text-6xl select-none transition-transform duration-300 group-hover:scale-110" style="background: ${emojiMeta.bg};">${emojiMeta.emoji}</div>`;
         const storeLabel = p.storeName || 'Real Store';
         const affiliateLinkHTML = p.affiliateUrl
-          ? `<a href="${p.affiliateUrl}" target="_blank" rel="noopener noreferrer sponsored" title="Compare real price on ${storeLabel}"
+          ? `<a href="${p.affiliateUrl}" target="_blank" rel="noopener noreferrer sponsored" title="Check current price on ${storeLabel}"
               class="inline-flex items-center justify-center px-3 py-2.5 rounded-full bg-[#232F3E] text-white hover:bg-[#131921] text-xs font-semibold transition-all shrink-0 shadow-sm">
               <span>${storeLabel}</span>
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="ml-1"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
@@ -1490,7 +1493,7 @@
         const realLink = document.getElementById('mystery-real-link');
         if (pick.affiliateUrl) {
           realLink.href = pick.affiliateUrl;
-          realLink.textContent = `Grab Real Price on ${pick.storeName || 'Store'} ↗`;
+          realLink.textContent = `Check Price on ${pick.storeName || 'Store'} ↗`;
           realLink.classList.remove('hidden');
         } else {
           realLink.classList.add('hidden');
@@ -2116,7 +2119,7 @@
               <!-- 24-Hour Reality Check Actions (#1) -->
               <div class="flex flex-wrap items-center gap-2">
                 ${!o.skippedConfirmed ? `<button onclick="markOrderSkipped('${o.id}')" class="px-2.5 py-1 rounded-lg border border-borderSubtle bg-stoneBg text-ink font-medium hover:bg-sageSoft hover:text-sage transition-colors">Glad I skipped it</button>` : ''}
-                ${firstAffiliate ? `<a href="${firstAffiliate.affiliateUrl}" target="_blank" rel="noopener noreferrer sponsored" class="px-2.5 py-1 rounded-lg bg-[#232F3E] text-white font-semibold hover:bg-[#131921] transition-colors">Still want it? Real price →</a>` : ''}
+                ${firstAffiliate ? `<a href="${firstAffiliate.affiliateUrl}" target="_blank" rel="noopener noreferrer sponsored" class="px-2.5 py-1 rounded-lg bg-[#232F3E] text-white font-semibold hover:bg-[#131921] transition-colors">Still want it? Check price →</a>` : ''}
               </div>
             </div>
           </div>
@@ -2182,7 +2185,7 @@
       ];
       document.getElementById('roast-verdict').textContent = verdicts[Math.floor(Math.random() * verdicts.length)];
 
-      currentRoastText = `🔥 DealDopamine Reality Check:\n"${p.name}" costs ${formatINR(price)}!\nThat's literally:\n• ${biryanis} plates of Biryani 🍛\n• ${chais} cups of Chai ☕\n• ${spotifyMonths} months of Spotify 🎵\n• ${goaPct}% of a Goa flight ✈️\n\nRoast your cravings for free: https://dealdopamine.in`;
+      currentRoastText = `🔥 DealDopamine Reality Check:\n"${p.name}" costs ~${formatINR(price)}!\nThat's literally:\n• ${biryanis} plates of Biryani 🍛\n• ${chais} cups of Chai ☕\n• ${spotifyMonths} months of Spotify 🎵\n• ${goaPct}% of a Goa flight ✈️\n\nRoast your cravings for free: https://dealdopamine.in`;
 
       const resistBtn = document.getElementById('roast-resist-btn');
       resistBtn.textContent = `Fake-Buy It Instead (Save ${formatINR(price)})`;
